@@ -92,7 +92,11 @@
         </div>
 
         <!-- Right Quick Actions -->
-        <div class="flex items-center gap-2 self-start md:self-auto">
+        <div class="flex items-center gap-2 flex-wrap self-start md:self-auto">
+          <div class="inline-flex rounded-xl bg-slate-800 p-0.5 border border-slate-600" role="group" aria-label="Language Switcher">
+            <button id="lang-btn-en" onclick="setLanguage('en')" class="px-2.5 py-1.5 rounded-lg bg-emerald-500 text-slate-950 text-xs font-extrabold transition">EN</button>
+            <button id="lang-btn-lug" onclick="setLanguage('lug')" class="px-2.5 py-1.5 rounded-lg text-slate-200 hover:text-white text-xs font-extrabold transition">LUG (Luganda)</button>
+          </div>
           <button onclick="openQrModal()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-600 text-xs sm:text-sm font-semibold flex items-center gap-2 transition">
             <svg class="w-4 h-4 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <rect x="3" y="3" width="7" height="7" rx="1"></rect>
@@ -131,19 +135,19 @@
     <nav class="bg-white text-slate-700 border-b border-slate-200 overflow-x-auto">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex space-x-1 sm:space-x-2">
         <button id="nav-passport" onclick="switchTab('passport')" class="tab-btn whitespace-nowrap px-4 py-3 text-xs sm:text-sm font-semibold border-b-2 border-[#0F766E] text-[#0F766E] flex items-center gap-2">
-          <span>1. Digital Vehicle Passport</span>
+          <span id="nav-label-passport">1. Digital Vehicle Passport</span>
         </button>
         <button id="nav-advisor" onclick="switchTab('advisor')" class="tab-btn whitespace-nowrap px-4 py-3 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-600 hover:text-slate-900 flex items-center gap-2">
-          <span>2. Diagnostic &amp; AI Second Opinion</span>
+          <span id="nav-label-advisor">2. Diagnostic &amp; AI Second Opinion</span>
         </button>
         <button id="nav-auditor" onclick="switchTab('auditor')" class="tab-btn whitespace-nowrap px-4 py-3 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-600 hover:text-slate-900 flex items-center gap-2">
-          <span>3. Repair Quotation Auditor</span>
+          <span id="nav-label-auditor">3. Repair Quotation Auditor</span>
         </button>
         <button id="nav-parts" onclick="switchTab('parts')" class="tab-btn whitespace-nowrap px-4 py-3 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-600 hover:text-slate-900 flex items-center gap-2">
-          <span>4. Parts &amp; Pre-Trip Readiness</span>
+          <span id="nav-label-parts">4. Parts &amp; Pre-Trip Readiness</span>
         </button>
         <button id="nav-report" onclick="switchTab('report')" class="tab-btn whitespace-nowrap px-4 py-3 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-600 hover:text-slate-900 flex items-center gap-2">
-          <span>5. Printable Health Report (PDF)</span>
+          <span id="nav-label-report">5. Printable Health Report (PDF)</span>
         </button>
       </div>
     </nav>
@@ -301,9 +305,17 @@
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <!-- Left: Fault Code & Symptom Analyzer -->
         <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2">
+            <div>
+              <span id="adv-kicker" class="text-xs font-bold uppercase tracking-wider text-[#0F766E]">ANBREVY Maintenance &amp; Diagnosis Second Opinion</span>
+              <h2 id="adv-heading" class="text-xl font-extrabold text-slate-900 mt-1">Interpret Fault Codes, Symptoms &amp; Mechanic Claims</h2>
+            </div>
+            <div class="inline-flex rounded-xl bg-slate-100 p-0.5 border border-slate-300 shrink-0 self-start">
+              <button id="adv-lang-en" onclick="setLanguage('en')" class="px-2.5 py-1 rounded-lg bg-[#0F766E] text-white text-xs font-bold transition">English</button>
+              <button id="adv-lang-lug" onclick="setLanguage('lug')" class="px-2.5 py-1 rounded-lg text-slate-700 hover:text-slate-900 text-xs font-bold transition">Luganda</button>
+            </div>
+          </div>
           <div>
-            <span class="text-xs font-bold uppercase tracking-wider text-[#0F766E]">ANBREVY Maintenance &amp; Diagnosis Second Opinion</span>
-            <h2 class="text-xl font-extrabold text-slate-900 mt-1">Interpret Fault Codes, Symptoms &amp; Mechanic Claims</h2>
             <p class="text-xs sm:text-sm text-slate-600 mt-1">
               Enter an OBD-II/EFI Diagnostic Trouble Code (DTC) or describe a symptom/mechanic claim to receive an explainable technical second opinion before paying for parts.
             </p>
@@ -899,71 +911,219 @@
       { item: "Duplicate 'Brake System Bleeding & Testing' Fee", category: "Labour", quoted: 60000, benchmark: 0, note: "Duplicate charge: pad replacement does not require opening hydraulic lines." }
     ];
 
-    // Diagnostic Knowledge Base for Tab 2
+    let currentLang = 'en';
+
+    const uiTranslations = {
+      en: {
+        navPassport: "1. Digital Vehicle Passport",
+        navAdvisor: "2. Diagnostic & AI Second Opinion",
+        navAuditor: "3. Repair Quotation Auditor",
+        navParts: "4. Parts & Pre-Trip Readiness",
+        navReport: "5. Printable Health Report (PDF)",
+        advKicker: "ANBREVY Maintenance & Diagnosis Second Opinion",
+        advHeading: "Interpret Fault Codes, Symptoms & Mechanic Claims",
+        secondOpinionLabel: "ANBREVY Explainable Second Opinion (English)",
+        priorityLabel: "Priority",
+        plausibilityLabel: "Mechanic Diagnosis Plausibility Check:",
+        causesLabel: "Plausible Root Causes (Ranked):",
+        delayLabel: "Risk of Delaying Action:",
+        testsLabel: "Recommended Confirmation Tests:"
+      },
+      lug: {
+        navPassport: "1. Paasipooti y'Ekidduka (Passport)",
+        navAdvisor: "2. Okukebera Ebizibu & Amagezi (AI)",
+        navAuditor: "3. Okwekenneenya Bbiiru ya Makanika",
+        navParts: "4. Sipeeya & Okwetegekera Olugendo",
+        navReport: "5. Lipoota y'Obulamu bw'Ekidduka (PDF)",
+        advKicker: "ANBREVY Okukebera Ebizibu by'Ekidduka mu Luganda",
+        advHeading: "Tegeera Obubonero bw'Ekidduka n'Ebigambo bya Makanika",
+        secondOpinionLabel: "Okunnyonnyola kwa ANBREVY okwesigika (Luganda)",
+        priorityLabel: "Obwangu",
+        plausibilityLabel: "Okwekenneenya ky'agambye Makanika:",
+        causesLabel: "Ebivaako Ekizibu Kino (Ebisooka):",
+        delayLabel: "Obulabe bw'Okulwawo Okukikolako:",
+        testsLabel: "Ebigezo Ebikakasa nga Tonnagula Sipeeya:"
+      }
+    };
+
+    // Bilingual Diagnostic Knowledge Base (English + Luganda) for Tab 2
     const dtcDatabase = {
       "P0171": {
-        code: "P0171 — System Too Lean (Bank 1)",
-        tier: "Urgent",
-        plausibility: "Mechanic's proposal to immediately replace the entire fuel pump assembly is PREMATURE and unverified.",
-        causes: [
-          "Dirty or contaminated Mass Air Flow (MAF) sensor wire (very common in dusty Kampala conditions).",
-          "Cracked rubber intake air boot or vacuum hose downstream of the MAF sensor.",
-          "Clogged in-tank fuel filter strainer (serviceable without replacing the whole pump module) or weak fuel pressure."
-        ],
-        delayRisk: "Driving long-term with a lean air-fuel mixture raises combustion temperatures and can damage the catalytic converter and exhaust valves.",
-        nextTests: "1) Clean MAF sensor and inspect intake hose for cracks; 2) Check Long-Term Fuel Trim (LTFT) at idle vs. 2,500 RPM; 3) Measure actual fuel rail pressure before approving any pump purchase."
+        en: {
+          code: "P0171 — System Too Lean (Bank 1)",
+          tier: "Urgent",
+          plausibility: "Mechanic's proposal to immediately replace the entire fuel pump assembly is PREMATURE and unverified.",
+          causes: [
+            "Dirty or contaminated Mass Air Flow (MAF) sensor wire (very common in dusty Kampala conditions).",
+            "Cracked rubber intake air boot or vacuum hose downstream of the MAF sensor.",
+            "Clogged in-tank fuel filter strainer (serviceable without replacing the whole pump module) or weak fuel pressure."
+          ],
+          delayRisk: "Driving long-term with a lean air-fuel mixture raises combustion temperatures and can damage the catalytic converter and exhaust valves.",
+          nextTests: "1) Clean MAF sensor and inspect intake hose for cracks; 2) Check Long-Term Fuel Trim (LTFT) at idle vs. 2,500 RPM; 3) Measure actual fuel rail pressure before approving any pump purchase."
+        },
+        lug: {
+          code: "P0171 — Omukka Mungi Okusinga Amafuta mu Yingini (System Too Lean)",
+          tier: "Kyetaagisa Mangu (Urgent)",
+          plausibility: "Eky'okugula pampu y'amafuta yonna amangu ago TEKINNAkakasibwa era kiyinza okuba okudiibuuda ssente.",
+          causes: [
+            "Sensa epima omukka (MAF sensor) erimu enfuufu nnyingi (kitera nnyo mu nfuufu y'e Kampala).",
+            "Payipu y'omukka eyatise oba eyavuddeko wansi wa MAF sensor.",
+            "Akasengejja k'amafuta mu ttanka (fuel filter strainer) akazibikidde nga tekikwetaagisa kugula pampu yonna."
+          ],
+          delayRisk: "Okuvuga ebbanga eddene nga yingini erimu omukka mungi okusinga amafuta kyonoona ebyuma bya exhaust (catalytic converter) ne vvaalu za yingini.",
+          nextTests: "1) Longoosa MAF sensor era okebere payipu z'omukka oba zaatise; 2) Kebera fuel trim ku sikaana; 3) Pima amaanyi g'amafuta (fuel pressure) nga tonnagula pampu."
+        }
       },
       "P0420": {
-        code: "P0420 — Catalyst System Efficiency Below Threshold (Bank 1)",
-        tier: "Monitor",
-        plausibility: "Replacing the catalytic converter immediately is rarely the first step—verify downstream O2 sensor response and exhaust leaks first.",
-        causes: [
-          "Lazy or fouled downstream Oxygen (O2) sensor giving false switching waveforms.",
-          "Small exhaust manifold or flange leak upstream of the catalytic converter.",
-          "Degraded catalytic converter substrate (often caused by past misfires or poor fuel quality)."
-        ],
-        delayRisk: "Low immediate breakdown risk, though fuel economy may drop slightly. If paired with flashing Check Engine Light, inspect immediately.",
-        nextTests: "1) Graph upstream vs. downstream O2 sensor voltage live data on scanner; 2) Inspect exhaust gaskets for soot leaks; 3) Confirm zero active misfire codes."
+        en: {
+          code: "P0420 — Catalyst System Efficiency Below Threshold (Bank 1)",
+          tier: "Monitor",
+          plausibility: "Replacing the catalytic converter immediately is rarely the first step—verify downstream O2 sensor response and exhaust leaks first.",
+          causes: [
+            "Lazy or fouled downstream Oxygen (O2) sensor giving false switching waveforms.",
+            "Small exhaust manifold or flange leak upstream of the catalytic converter.",
+            "Degraded catalytic converter substrate (often caused by past misfires or poor fuel quality)."
+          ],
+          delayRisk: "Low immediate breakdown risk, though fuel economy may drop slightly. If paired with flashing Check Engine Light, inspect immediately.",
+          nextTests: "1) Graph upstream vs. downstream O2 sensor voltage live data on scanner; 2) Inspect exhaust gaskets for soot leaks; 3) Confirm zero active misfire codes."
+        },
+        lug: {
+          code: "P0420 — Akasengejja k'Omukka gwa Exhaust Tekakola Bulungi",
+          tier: "Kuumira ku Liiso (Monitor)",
+          plausibility: "Okukyusa catalytic converter yonna amangu si kye kisooka—sooka okebere sensa ya O2 n'obutuli mu payipu ya exhaust.",
+          causes: [
+            "Sensa ya Oxygen (O2 sensor) ey'emabega enafuye oba erimu enziro.",
+            "Akatuli akatono mu payipu ya exhaust waggulu wa catalytic converter.",
+            "Catalytic converter ekaddiye olw'amafuta amabi oba misfire ez'emabega."
+          ],
+          delayRisk: "Teri bulabe bwa mmotoka kuzikira mangu, naye enywa amafuta katono okusingawo. Ettaala ya Check Engine bw'etandika okutemyatemya, yimirira mangu.",
+          nextTests: "1) Kebera ensoma ya O2 sensor ey'omu maaso n'ey'emabega ku sikaana; 2) Kebera ggasiketi za exhaust oba zivaamu omukka; 3) Kakasa nti tewali misfire."
+        }
       },
       "P0302": {
-        code: "P0302 — Cylinder 2 Misfire Detected",
-        tier: "Critical",
-        plausibility: "Plausible ignition, spark plug, or injector fault on Cylinder 2—requires targeted swap test before buying multiple coils.",
-        causes: [
-          "Worn spark plug or failing ignition coil boot on Cylinder #2.",
-          "Clogged or stuck fuel injector on Cylinder #2.",
-          "Low compression on Cylinder #2 (valve seating or head gasket issue)."
-        ],
-        delayRisk: "HIGH RISK: Unburnt fuel entering the exhaust will rapidly overheat and destroy the catalytic converter and can stall the engine in traffic.",
-        nextTests: "1) Swap Cylinder #2 ignition coil with Cylinder #1 and check if code moves to P0301; 2) Inspect Cylinder #2 spark plug condition; 3) Run compression test if misfire persists."
+        en: {
+          code: "P0302 — Cylinder 2 Misfire Detected",
+          tier: "Critical",
+          plausibility: "Plausible ignition, spark plug, or injector fault on Cylinder 2—requires targeted swap test before buying multiple coils.",
+          causes: [
+            "Worn spark plug or failing ignition coil boot on Cylinder #2.",
+            "Clogged or stuck fuel injector on Cylinder #2.",
+            "Low compression on Cylinder #2 (valve seating or head gasket issue)."
+          ],
+          delayRisk: "HIGH RISK: Unburnt fuel entering the exhaust will rapidly overheat and destroy the catalytic converter and can stall the engine in traffic.",
+          nextTests: "1) Swap Cylinder #2 ignition coil with Cylinder #1 and check if code moves to P0301; 2) Inspect Cylinder #2 spark plug condition; 3) Run compression test if misfire persists."
+        },
+        lug: {
+          code: "P0302 — Yingini Ekankana / Tekuba Bulungi ku Silinda ey'Okubiri (#2)",
+          tier: "Kyabulabe Nnyo (Critical)",
+          plausibility: "Kituufu waliwo obuzibu ku pulagi, kkooyiro (ignition coil), oba injector ya Silinda #2—sooka okyusaganye kkooyiro okukakasa nga tonnagula.",
+          causes: [
+            "Pulagi (spark plug) ekaddiye oba kkooyiro (ignition coil) eyonoonese ku Silinda #2.",
+            "Injector eyiwa amafuta mu Silinda #2 ezibikidde.",
+            "Amaanyi ga compression mu Silinda #2 gakendedde."
+          ],
+          delayRisk: "OBULABE OBW'AMAANYI: Amafuta agatayidde gayingira mu exhaust ne gookya catalytic converter era mmotoka eyinza okuzikira mu jjaamu.",
+          nextTests: "1) Kyusaganya kkooyiro ya Silinda #2 ne #1 olabe oba ekoodi edda ku P0301; 2) Kebera pulagi ya Silinda #2; 3) Pima compression singa okukankana kusigalawo."
+        }
       },
       "BATT-LOW": {
-        code: "BATT-LOW — Weak Battery CCA / Charging Voltage Drop",
-        tier: "Urgent",
-        plausibility: "Verify alternator output before buying a new battery—a failing alternator will drain a brand-new battery within days.",
-        causes: [
-          "Sulfated lead-acid battery plates (State of Health below 60% CCA).",
-          "Corroded or loose battery terminal clamps causing voltage drop.",
-          "Worn alternator brushes or slipping serpentine drive belt."
-        ],
-        delayRisk: "High probability of a no-start breakdown away from home or sudden electrical shutoff.",
-        nextTests: "1) Run Ancel BA101 CCA health test; 2) Measure charging voltage at idle and 2,000 RPM with headlights + A/C on (must hold 13.8V–14.4V)."
+        en: {
+          code: "BATT-LOW — Weak Battery CCA / Charging Voltage Drop",
+          tier: "Urgent",
+          plausibility: "Verify alternator output before buying a new battery—a failing alternator will drain a brand-new battery within days.",
+          causes: [
+            "Sulfated lead-acid battery plates (State of Health below 60% CCA).",
+            "Corroded or loose battery terminal clamps causing voltage drop.",
+            "Worn alternator brushes or slipping serpentine drive belt."
+          ],
+          delayRisk: "High probability of a no-start breakdown away from home or sudden electrical shutoff.",
+          nextTests: "1) Run Ancel BA101 CCA health test; 2) Measure charging voltage at idle and 2,000 RPM with headlights + A/C on (must hold 13.8V–14.4V)."
+        },
+        lug: {
+          code: "BATT-LOW — Bbaatule Ennafu oba Alternator Tekuba Muliro Gumala",
+          tier: "Kyetaagisa Mangu (Urgent)",
+          plausibility: "Sooka okebere amaanyi ga alternator nga tonnagula bbaatule mpya—alternator bw'eba enfu egenda kumalawo ne bbaatule empya mu nnaku ntono.",
+          causes: [
+            "Bbaatule ekaddiye (amaanyi ga CCA gali wansi wa 60%).",
+            "Emitwe gya bbaatule (terminals) girimu obutalagavu oba ginywezeddwa bubi.",
+            "Alternator erimu obuzibu oba omusipi gwayo (belt) guseereera."
+          ],
+          delayRisk: "Ekidduka kiyinza okugaana okwaka ng'oli wala n'awaka oba amasannyalaze okugenda nga ovuga.",
+          nextTests: "1) Pima bbaatule ne Ancel BA101 CCA tester; 2) Pima omuliro gwa alternator ng'otaddeko amataala ne A/C (gulina okuba wakati wa 13.8V ne 14.4V)."
+        }
       },
       "SUSP-KNOCK": {
-        code: "SYMPTOM — Metallic Knocking Over Speed Humps & Potholes",
-        tier: "Urgent",
-        plausibility: "Common front suspension wear on Ugandan roads—do not replace complete shock assemblies without isolating bushes and links.",
-        causes: [
-          "Worn stabilizer (sway bar) end links or D-bushes.",
-          "Torn lower control arm rear compliance bushing.",
-          "Worn shock absorber top mount bearing or ball joint play."
-        ],
-        delayRisk: "Accelerates uneven tyre wear and reduces steering stability during emergency braking.",
-        nextTests: "1) Raise front axle on jack stands and perform pry-bar play check on ball joints, tie-rod ends, and stabilizer links; 2) Inspect shock shafts for oil leakage."
+        en: {
+          code: "SYMPTOM — Metallic Knocking Over Speed Humps & Potholes",
+          tier: "Urgent",
+          plausibility: "Common front suspension wear on Ugandan roads—do not replace complete shock assemblies without isolating bushes and links.",
+          causes: [
+            "Worn stabilizer (sway bar) end links or D-bushes.",
+            "Torn lower control arm rear compliance bushing.",
+            "Worn shock absorber top mount bearing or ball joint play."
+          ],
+          delayRisk: "Accelerates uneven tyre wear and reduces steering stability during emergency braking.",
+          nextTests: "1) Raise front axle on jack stands and perform pry-bar play check on ball joints, tie-rod ends, and stabilizer links; 2) Inspect shock shafts for oil leakage."
+        },
+        lug: {
+          code: "OBUBONERO — Okukonkona mu Mipiira gy'Omu Maaso ku Bumps n'Ebinnya",
+          tier: "Kyetaagisa Mangu (Urgent)",
+          plausibility: "Kino kitera nnyo ku nguudo za Uganda—togula shock absorbers zonna nga tonnakebera bbuusi (bushes) ne stabilizer links.",
+          causes: [
+            "Stabilizer links oba D-bushes ezikaddiye.",
+            "Bbuusi ya lower arm (control arm bush) eyatise.",
+            "Shock top mount oba ball joint esuukidde."
+          ],
+          delayRisk: "Kimalawo emipiira (tyres) mangu ate kireetera siteeringi okutagala ng'osiba buleeki amangu.",
+          nextTests: "1) Yimusa emipiira gy'omu maaso ku jjaaki okebere ball joints, tie-rod ends, ne stabilizer links; 2) Kebera shocks oba zivaamu woyiro."
+        }
       }
     };
 
     let activeVehicleIndex = 0;
+
+    function setLanguage(lang) {
+      currentLang = lang;
+      const t = uiTranslations[lang];
+
+      // Update header toggle buttons
+      const btnEn = document.getElementById('lang-btn-en');
+      const btnLug = document.getElementById('lang-btn-lug');
+      const advEn = document.getElementById('adv-lang-en');
+      const advLug = document.getElementById('adv-lang-lug');
+
+      if (lang === 'en') {
+        btnEn.className = 'px-2.5 py-1.5 rounded-lg bg-emerald-500 text-slate-950 text-xs font-extrabold transition';
+        btnLug.className = 'px-2.5 py-1.5 rounded-lg text-slate-200 hover:text-white text-xs font-extrabold transition';
+        if (advEn && advLug) {
+          advEn.className = 'px-2.5 py-1 rounded-lg bg-[#0F766E] text-white text-xs font-bold transition';
+          advLug.className = 'px-2.5 py-1 rounded-lg text-slate-700 hover:text-slate-900 text-xs font-bold transition';
+        }
+      } else {
+        btnLug.className = 'px-2.5 py-1.5 rounded-lg bg-emerald-500 text-slate-950 text-xs font-extrabold transition';
+        btnEn.className = 'px-2.5 py-1.5 rounded-lg text-slate-200 hover:text-white text-xs font-extrabold transition';
+        if (advEn && advLug) {
+          advLug.className = 'px-2.5 py-1 rounded-lg bg-[#0F766E] text-white text-xs font-bold transition';
+          advEn.className = 'px-2.5 py-1 rounded-lg text-slate-700 hover:text-slate-900 text-xs font-bold transition';
+        }
+      }
+
+      // Update tab navigation labels
+      document.getElementById('nav-label-passport').textContent = t.navPassport;
+      document.getElementById('nav-label-advisor').textContent = t.navAdvisor;
+      document.getElementById('nav-label-auditor').textContent = t.navAuditor;
+      document.getElementById('nav-label-parts').textContent = t.navParts;
+      document.getElementById('nav-label-report').textContent = t.navReport;
+
+      // Update Advisor section headers & re-render diagnostic output
+      document.getElementById('adv-kicker').textContent = t.advKicker;
+      document.getElementById('adv-heading').textContent = t.advHeading;
+      analyzeDiagnostic();
+
+      showToast(lang === 'lug'
+        ? "Olulimi lukyusiddwa okudda mu Luganda (Bilingual Mode Active)"
+        : "Language switched to English");
+    }
 
     // Initialize Application
     window.addEventListener('DOMContentLoaded', () => {
@@ -1172,63 +1332,82 @@
     function analyzeDiagnostic() {
       const rawCode = document.getElementById('dtc-code-input').value.trim().toUpperCase();
       const rawSymp = document.getElementById('dtc-symptom-input').value.trim();
+      const t = uiTranslations[currentLang];
 
-      let entry = dtcDatabase[rawCode];
-      if (!entry) {
+      let dbItem = dtcDatabase[rawCode];
+      if (!dbItem) {
         if (rawSymp.toLowerCase().includes('knock') || rawSymp.toLowerCase().includes('bump') || rawSymp.toLowerCase().includes('shock')) {
-          entry = dtcDatabase['SUSP-KNOCK'];
+          dbItem = dtcDatabase['SUSP-KNOCK'];
         } else if (rawSymp.toLowerCase().includes('battery') || rawSymp.toLowerCase().includes('start') || rawSymp.toLowerCase().includes('crank')) {
-          entry = dtcDatabase['BATT-LOW'];
+          dbItem = dtcDatabase['BATT-LOW'];
         } else if (rawSymp.toLowerCase().includes('misfire') || rawSymp.toLowerCase().includes('shak')) {
-          entry = dtcDatabase['P0302'];
-        } else {
-          entry = {
-            code: rawCode ? `${rawCode} — Custom Diagnostic & Symptom Evaluation` : `Symptom Evaluation: "${rawSymp || 'General Check'}"`,
-            tier: "Monitor",
-            plausibility: "Requires structured physical and telemetry confirmation before authorizing major component replacement.",
-            causes: [
-              "Sensor signal drift, wiring connector oxidation, or consumable wear.",
-              "Deferred scheduled maintenance item (filters, fluids, or ignition components).",
-              "Model-specific trim/variant calibration or mechanical adjustment requirement."
-            ],
-            delayRisk: "Moderate—avoid high-speed long-distance travel until an accredited ANBREVY inspection verifies root cause.",
-            nextTests: "1) Perform multi-system live sensor scan; 2) Conduct physical visual & measurement check; 3) Audit itemized workshop quotation on Tab 3."
-          };
+          dbItem = dtcDatabase['P0302'];
         }
       }
 
+      let entry;
+      let rawTier = "Monitor";
+      if (dbItem) {
+        entry = dbItem[currentLang];
+        rawTier = dbItem.en.tier;
+      } else {
+        entry = currentLang === 'lug' ? {
+          code: rawCode ? `${rawCode} — Okwekenneenya Ekizibu n'Obubonero` : `Okwekenneenya Obubonero: "${rawSymp || 'Okukebera Okwa Bulijjo'}"`,
+          tier: "Kuumira ku Liiso (Monitor)",
+          plausibility: "Kyetaagisa okukebera n'ebyuma ne sikaana nga tonnakkiriza kugula sipeeya ennene.",
+          causes: [
+            "Sensa etawaanyizibwa enfuufu, waya ezitalagadde, oba sipeeya ekaddiye.",
+            "Saaviisi ey'omutendera ogw'emabega etakolebwanga mu budde (filters oba woyiro).",
+            "Okutereeza okwetaagisa okusinziira ku kika ky'ekidduka."
+          ],
+          delayRisk: "Kya kigero—weewale engendo empanvu ez'okudduka ennyo okutuusa ng'omukugu wa ANBREVY akeberedde ekidduka.",
+          nextTests: "1) Kebera ne sikaana; 2) Kebera n'amaaso n'ebipimo; 3) Weesige bbiiru ku Tab 3."
+        } : {
+          code: rawCode ? `${rawCode} — Custom Diagnostic & Symptom Evaluation` : `Symptom Evaluation: "${rawSymp || 'General Check'}"`,
+          tier: "Monitor",
+          plausibility: "Requires structured physical and telemetry confirmation before authorizing major component replacement.",
+          causes: [
+            "Sensor signal drift, wiring connector oxidation, or consumable wear.",
+            "Deferred scheduled maintenance item (filters, fluids, or ignition components).",
+            "Model-specific trim/variant calibration or mechanical adjustment requirement."
+          ],
+          delayRisk: "Moderate—avoid high-speed long-distance travel until an accredited ANBREVY inspection verifies root cause.",
+          nextTests: "1) Perform multi-system live sensor scan; 2) Conduct physical visual & measurement check; 3) Audit itemized workshop quotation on Tab 3."
+        };
+      }
+
       const out = document.getElementById('advisor-output');
-      const badgeCls = getStatusBadgeClasses(entry.tier);
+      const badgeCls = getStatusBadgeClasses(rawTier);
       out.innerHTML = `
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-3 border-b border-slate-200">
           <div>
-            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">ANBREVY Explainable Second Opinion</span>
+            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">${t.secondOpinionLabel}</span>
             <h3 class="text-base font-extrabold text-slate-900 mt-0.5">${entry.code}</h3>
           </div>
           <span class="self-start sm:self-auto px-3 py-1 rounded-lg border text-xs font-extrabold uppercase ${badgeCls}">
-            Priority: ${entry.tier}
+            ${t.priorityLabel}: ${entry.tier}
           </span>
         </div>
 
         <div class="bg-white p-3.5 rounded-xl border border-slate-200 text-xs space-y-1">
-          <span class="font-bold text-slate-800 block">Mechanic Diagnosis Plausibility Check:</span>
+          <span class="font-bold text-slate-800 block">${t.plausibilityLabel}</span>
           <p class="text-slate-700 leading-relaxed">${entry.plausibility}</p>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
           <div class="bg-white p-3.5 rounded-xl border border-slate-200">
-            <span class="font-bold text-slate-800 block mb-1.5">Plausible Root Causes (Ranked):</span>
+            <span class="font-bold text-slate-800 block mb-1.5">${t.causesLabel}</span>
             <ul class="list-disc pl-4 space-y-1 text-slate-600">
               ${entry.causes.map(c => `<li>${c}</li>`).join('')}
             </ul>
           </div>
           <div class="bg-white p-3.5 rounded-xl border border-slate-200 space-y-2">
             <div>
-              <span class="font-bold text-slate-800 block">Risk of Delaying Action:</span>
+              <span class="font-bold text-slate-800 block">${t.delayLabel}</span>
               <p class="text-slate-600 mt-0.5">${entry.delayRisk}</p>
             </div>
             <div>
-              <span class="font-bold text-[#0F766E] block">Recommended Confirmation Tests:</span>
+              <span class="font-bold text-[#0F766E] block">${t.testsLabel}</span>
               <p class="text-slate-700 mt-0.5">${entry.nextTests}</p>
             </div>
           </div>
