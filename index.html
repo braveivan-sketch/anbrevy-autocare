@@ -1,0 +1,1548 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ANBREVY AutoCare Intelligence — Digital Vehicle Passport & Maintenance Advisor</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            slatebrand: '#1E293B',
+            tealbrand: '#0F766E',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background-color: #F8FAFC;
+      color: #0F172A;
+    }
+
+    /* Smooth tab & card transitions */
+    .tab-btn {
+      transition: all 0.18s ease-in-out;
+    }
+
+    /* Print styling for Official Vehicle Health Report */
+    @media print {
+      body {
+        background: #FFFFFF !important;
+        color: #000000 !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .print-only-container {
+        box-shadow: none !important;
+        border: 1px solid #CBD5E1 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        width: 100% !important;
+        max-width: 100% !important;
+      }
+      #tab-report {
+        display: block !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Toast / Non-Blocking Notification Banner -->
+  <div id="toast-box" class="fixed bottom-4 right-4 z-50 hidden max-w-sm bg-slate-900 text-white px-4 py-3 rounded-xl shadow-xl border border-slate-700 flex items-center gap-3 text-sm no-print">
+    <span id="toast-icon" class="w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0"></span>
+    <span id="toast-msg" class="font-medium">Action completed</span>
+  </div>
+
+  <!-- Top Brand Header -->
+  <header class="bg-[#1E293B] text-white border-b border-slate-700 sticky top-0 z-30 no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+        <!-- Brand Logo & Title -->
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-[#0F766E] to-emerald-500 flex items-center justify-center shadow-md shrink-0">
+            <!-- Custom SVG Emblem for Anbrevy A-Swoosh + Shield -->
+            <svg class="w-6 h-6 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2L3 7v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V7l-9-5z" />
+              <path d="M8 14l4-7 4 7" />
+              <path d="M7.5 13.5c3-1.8 6.5-2.5 9.5-2" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-white">ANBREVY <span class="text-emerald-400">AutoCare Intelligence</span></h1>
+              <span class="text-[11px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-teal-900/90 text-emerald-300 border border-teal-700">Pilot MVP v1.0</span>
+            </div>
+            <p class="text-xs text-slate-300 mt-0.5">Anbrevy IT Consults &amp; Anbrevy Auto &bull; Independent Vehicle Owner’s Advocate &bull; Kampala, Uganda</p>
+          </div>
+        </div>
+
+        <!-- Right Quick Actions -->
+        <div class="flex items-center gap-2 self-start md:self-auto">
+          <button onclick="openQrModal()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-600 text-xs sm:text-sm font-semibold flex items-center gap-2 transition">
+            <svg class="w-4 h-4 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+              <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+              <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+              <path d="M14 14h3v3h-3zM18 18h3v3h-3zM14 20h2"></path>
+            </svg>
+            <span>Scan QR Tag</span>
+          </button>
+          <button onclick="openEnrollModal()" class="px-3.5 py-2 rounded-xl bg-[#0F766E] hover:bg-teal-600 text-white text-xs sm:text-sm font-semibold shadow-sm flex items-center gap-1.5 transition">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+              <path d="M12 5v14M5 12h14" stroke-linecap="round" />
+            </svg>
+            <span>Enroll Vehicle</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Active Vehicle Context Bar -->
+    <div class="bg-slate-900/90 border-t border-slate-800">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2.5">
+        <div class="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3 flex-1">
+          <label for="vehicle-selector" class="text-xs font-semibold uppercase tracking-wider text-slate-400 shrink-0">Active Vehicle Passport:</label>
+          <select id="vehicle-selector" onchange="handleVehicleChange(this.value)" class="w-full sm:max-w-xl bg-slate-800 text-white text-xs sm:text-sm font-medium rounded-xl px-3 py-2 border border-slate-600 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            <!-- Populated via JS -->
+          </select>
+        </div>
+        <div id="header-vehicle-badges" class="flex items-center gap-2 flex-wrap text-xs">
+          <!-- Populated via JS -->
+        </div>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <nav class="bg-white text-slate-700 border-b border-slate-200 overflow-x-auto">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex space-x-1 sm:space-x-2">
+        <button id="nav-passport" onclick="switchTab('passport')" class="tab-btn whitespace-nowrap px-4 py-3 text-xs sm:text-sm font-semibold border-b-2 border-[#0F766E] text-[#0F766E] flex items-center gap-2">
+          <span>1. Digital Vehicle Passport</span>
+        </button>
+        <button id="nav-advisor" onclick="switchTab('advisor')" class="tab-btn whitespace-nowrap px-4 py-3 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-600 hover:text-slate-900 flex items-center gap-2">
+          <span>2. Diagnostic &amp; AI Second Opinion</span>
+        </button>
+        <button id="nav-auditor" onclick="switchTab('auditor')" class="tab-btn whitespace-nowrap px-4 py-3 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-600 hover:text-slate-900 flex items-center gap-2">
+          <span>3. Repair Quotation Auditor</span>
+        </button>
+        <button id="nav-parts" onclick="switchTab('parts')" class="tab-btn whitespace-nowrap px-4 py-3 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-600 hover:text-slate-900 flex items-center gap-2">
+          <span>4. Parts &amp; Pre-Trip Readiness</span>
+        </button>
+        <button id="nav-report" onclick="switchTab('report')" class="tab-btn whitespace-nowrap px-4 py-3 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-600 hover:text-slate-900 flex items-center gap-2">
+          <span>5. Printable Health Report (PDF)</span>
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+    <!-- =================================================================== -->
+    <!-- TAB 1: DIGITAL VEHICLE PASSPORT & HEALTH TIMELINE                   -->
+    <!-- =================================================================== -->
+    <section id="tab-passport" class="space-y-6">
+      <!-- Top Summary Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Vehicle Identity & Configuration Card -->
+        <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
+          <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4 pb-4 border-b border-slate-100">
+            <div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <span id="vp-id-badge" class="px-2.5 py-1 rounded-lg bg-slate-900 text-white font-mono text-xs font-bold tracking-wider">ANB-00001</span>
+                <span id="vp-type-badge" class="px-2.5 py-1 rounded-lg bg-teal-50 text-[#0F766E] border border-teal-200 text-xs font-semibold">Passenger Car &bull; JDM Import</span>
+                <span id="vp-overall-badge" class="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-700 border border-amber-200 text-xs font-semibold">Attention Required</span>
+              </div>
+              <h2 id="vp-title" class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-2">2013 Toyota Corolla Fielder</h2>
+              <p id="vp-subtitle" class="text-xs sm:text-sm text-slate-500 mt-0.5">Reg: UBL 418K &bull; Owner: David Mukasa (Kampala) &bull; Last Inspected: 10 Dec 2026</p>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <button onclick="openQrModal()" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold transition">
+                View QR Tag
+              </button>
+              <button onclick="switchTab('report')" class="px-3 py-2 rounded-xl bg-[#0F766E] hover:bg-teal-700 text-white text-xs font-semibold transition">
+                Export PDF
+              </button>
+            </div>
+          </div>
+
+          <!-- Technical Specs Matrix -->
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-4 pt-4 text-sm">
+            <div class="bg-slate-50 p-3 rounded-xl border border-slate-100">
+              <span class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400">Chassis / VIN</span>
+              <span id="vp-vin" class="font-mono font-bold text-slate-800 text-xs sm:text-sm mt-0.5 block">ZRE162-7049182</span>
+            </div>
+            <div class="bg-slate-50 p-3 rounded-xl border border-slate-100">
+              <span class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400">Engine &amp; Code</span>
+              <span id="vp-engine" class="font-semibold text-slate-800 text-xs sm:text-sm mt-0.5 block">1.8L Petrol (2ZR-FAE)</span>
+            </div>
+            <div class="bg-slate-50 p-3 rounded-xl border border-slate-100">
+              <span class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400">Electronic Interface</span>
+              <span id="vp-ecu" class="font-semibold text-slate-800 text-xs sm:text-sm mt-0.5 block">OBD-II / CAN (Verified)</span>
+            </div>
+            <div class="bg-slate-50 p-3 rounded-xl border border-slate-100">
+              <span class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400">Verified Odometer</span>
+              <span id="vp-odometer" class="font-bold text-slate-900 text-xs sm:text-sm mt-0.5 block">142,500 km</span>
+            </div>
+            <div class="bg-slate-50 p-3 rounded-xl border border-slate-100">
+              <span class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400">Cumulative Tracked Spend</span>
+              <span id="vp-spend" class="font-bold text-slate-900 text-xs sm:text-sm mt-0.5 block">UGX 1,480,000</span>
+            </div>
+            <div class="bg-slate-50 p-3 rounded-xl border border-slate-100">
+              <span class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400">Next Scheduled Service</span>
+              <span id="vp-next-service" class="font-semibold text-[#0F766E] text-xs sm:text-sm mt-0.5 block">145,000 km / Feb 2027</span>
+            </div>
+          </div>
+
+          <!-- Data Provenance Legend -->
+          <div class="mt-4 pt-3 border-t border-slate-100 flex flex-wrap items-center gap-2 text-[11px] text-slate-500">
+            <span class="font-semibold text-slate-700">Data Integrity &amp; Provenance Policy:</span>
+            <span class="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200 font-medium">Accredited Scanner Telemetry</span>
+            <span class="px-2 py-0.5 rounded-md bg-teal-50 text-teal-800 border border-teal-200 font-medium">Certified Technician Inspection</span>
+            <span class="px-2 py-0.5 rounded-md bg-sky-50 text-sky-700 border border-sky-200 font-medium">Verified External API</span>
+            <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 border border-slate-200 font-medium">Owner Submission</span>
+          </div>
+        </div>
+
+        <!-- Vehicle Health Score & Risk Gauge Card -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-bold uppercase tracking-wider text-slate-500">Vehicle Health Index</h3>
+              <span class="text-xs font-semibold text-[#0F766E]">ANBREVY Score</span>
+            </div>
+            <div class="mt-4 flex items-center gap-4">
+              <div id="vp-score-ring" class="w-24 h-24 rounded-full border-8 border-amber-500 flex flex-col items-center justify-center shrink-0 bg-amber-50/40">
+                <span id="vp-score-value" class="text-2xl font-extrabold text-slate-900">74</span>
+                <span class="text-[10px] font-bold uppercase text-slate-500">/ 100</span>
+              </div>
+              <div>
+                <p id="vp-score-headline" class="text-sm font-bold text-slate-900">Moderately Healthy — Action Needed</p>
+                <p id="vp-score-summary" class="text-xs text-slate-600 mt-1 leading-relaxed">
+                  1 urgent subsystem requires near-term attention; 2 items flagged for routine monitoring before long-distance travel.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Action Tier Counts -->
+          <div class="grid grid-cols-4 gap-2 mt-5 pt-4 border-t border-slate-100 text-center">
+            <div class="p-2 rounded-xl bg-red-50 border border-red-100">
+              <span id="count-critical" class="block text-base font-extrabold text-[#DC2626]">0</span>
+              <span class="text-[10px] font-bold uppercase text-red-800">Critical</span>
+            </div>
+            <div class="p-2 rounded-xl bg-amber-50 border border-amber-100">
+              <span id="count-urgent" class="block text-base font-extrabold text-[#D97706]">1</span>
+              <span class="text-[10px] font-bold uppercase text-amber-800">Urgent</span>
+            </div>
+            <div class="p-2 rounded-xl bg-sky-50 border border-sky-100">
+              <span id="count-monitor" class="block text-base font-extrabold text-[#0284C7]">2</span>
+              <span class="text-[10px] font-bold uppercase text-sky-800">Monitor</span>
+            </div>
+            <div class="p-2 rounded-xl bg-emerald-50 border border-emerald-100">
+              <span id="count-satisfactory" class="block text-base font-extrabold text-[#059669]">3</span>
+              <span class="text-[10px] font-bold uppercase text-emerald-800">Good</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Multi-Level Subsystem Assessment Grid -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
+          <div>
+            <h3 class="text-base sm:text-lg font-bold text-slate-900">Multi-Level Technical &amp; Diagnostic Assessment</h3>
+            <p class="text-xs text-slate-500">Combining computerized ECU/OBD-II/EFI telemetry with physical mechanical, electrical, and safety measurements</p>
+          </div>
+          <button onclick="switchTab('advisor')" class="self-start sm:self-auto px-3 py-1.5 rounded-xl bg-teal-50 hover:bg-teal-100 text-[#0F766E] border border-teal-200 text-xs font-semibold transition">
+            + Log New Inspection / Scan
+          </button>
+        </div>
+
+        <div id="subsystem-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <!-- Populated via JS -->
+        </div>
+      </div>
+
+      <!-- Longitudinal Service & Provenance Timeline -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
+          <div>
+            <h3 class="text-base sm:text-lg font-bold text-slate-900">Longitudinal Digital Vehicle Passport Timeline</h3>
+            <p class="text-xs text-slate-500">Immutable record of inspections, scanner readings, verified repairs, and external history checks</p>
+          </div>
+          <span class="text-xs font-medium text-slate-500 bg-slate-100 px-3 py-1 rounded-full">Missing digital history is explicitly flagged—never assumed fault-free</span>
+        </div>
+
+        <div id="timeline-container" class="space-y-4">
+          <!-- Populated via JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 2: DIAGNOSTIC & MAINTENANCE ADVISOR (AI SECOND OPINION)         -->
+    <!-- =================================================================== -->
+    <section id="tab-advisor" class="hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Left: Fault Code & Symptom Analyzer -->
+        <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-5">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-[#0F766E]">ANBREVY Maintenance &amp; Diagnosis Second Opinion</span>
+            <h2 class="text-xl font-extrabold text-slate-900 mt-1">Interpret Fault Codes, Symptoms &amp; Mechanic Claims</h2>
+            <p class="text-xs sm:text-sm text-slate-600 mt-1">
+              Enter an OBD-II/EFI Diagnostic Trouble Code (DTC) or describe a symptom/mechanic claim to receive an explainable technical second opinion before paying for parts.
+            </p>
+          </div>
+
+          <!-- Preset Sample Chips -->
+          <div>
+            <span class="block text-xs font-semibold text-slate-500 mb-2">Quick-Test Ugandan Field Scenarios:</span>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="loadSampleDtc('P0171')" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-teal-50 hover:text-[#0F766E] hover:border-teal-200 border border-slate-200 text-xs font-semibold transition">
+                P0171 — System Too Lean (Bank 1)
+              </button>
+              <button onclick="loadSampleDtc('P0420')" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-teal-50 hover:text-[#0F766E] hover:border-teal-200 border border-slate-200 text-xs font-semibold transition">
+                P0420 — Catalyst Efficiency Low
+              </button>
+              <button onclick="loadSampleDtc('P0302')" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-teal-50 hover:text-[#0F766E] hover:border-teal-200 border border-slate-200 text-xs font-semibold transition">
+                P0302 — Cylinder 2 Misfire
+              </button>
+              <button onclick="loadSampleDtc('BATT-LOW')" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-teal-50 hover:text-[#0F766E] hover:border-teal-200 border border-slate-200 text-xs font-semibold transition">
+                BATT-LOW — Weak CCA / Charging Drop
+              </button>
+              <button onclick="loadSampleDtc('SUSP-KNOCK')" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-teal-50 hover:text-[#0F766E] hover:border-teal-200 border border-slate-200 text-xs font-semibold transition">
+                Symptom: Front Knocking Over Bumps
+              </button>
+            </div>
+          </div>
+
+          <!-- Input Form -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">DTC / Fault Code (Optional)</label>
+              <input id="dtc-code-input" type="text" value="P0171" placeholder="e.g., P0171, P0302" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-[#0F766E]" />
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Observed Symptom or Mechanic’s Claim</label>
+              <input id="dtc-symptom-input" type="text" value="High fuel consumption, rough idle; mechanic wants to replace entire fuel pump assembly." class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#0F766E]" />
+            </div>
+          </div>
+
+          <button onclick="analyzeDiagnostic()" class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-[#0F766E] hover:bg-teal-700 text-white text-sm font-bold shadow-sm transition">
+            Analyze &amp; Generate Second Opinion
+          </button>
+
+          <!-- Dynamic Second Opinion Output -->
+          <div id="advisor-output" class="rounded-2xl border border-amber-200 bg-amber-50/50 p-4 sm:p-5 space-y-3">
+            <!-- Populated via JS -->
+          </div>
+        </div>
+
+        <!-- Right: Append New Field Inspection / Scan to Active Passport -->
+        <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-4">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Field Technician &amp; Scanner Capture</span>
+            <h3 class="text-lg font-extrabold text-slate-900 mt-1">Record Assessment to Vehicle Passport</h3>
+            <p class="text-xs text-slate-500 mt-0.5">Live demonstration tool: log a new inspection or scan finding directly onto the active vehicle’s timeline.</p>
+          </div>
+
+          <form onsubmit="submitFieldAssessment(event)" class="space-y-3.5">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Subsystem Assessed</label>
+              <select id="log-subsystem" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#0F766E]">
+                <option value="ECU / OBD-II & EFI Scan">ECU / OBD-II &amp; EFI Scan</option>
+                <option value="12V Battery & Charging System">12V Battery &amp; Charging System (CCA)</option>
+                <option value="Braking System & Pads/Linings">Braking System &amp; Pads/Linings</option>
+                <option value="Tyres, Tread Depth & Alignment">Tyres, Tread Depth &amp; Alignment</option>
+                <option value="Suspension, Steering & Drive Chain">Suspension, Steering &amp; Drive Chain</option>
+                <option value="Engine Compression & Fluids">Engine Compression &amp; Fluids</option>
+              </select>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Action Classification</label>
+                <select id="log-severity" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#0F766E]">
+                  <option value="Critical">Critical (Act Immediately)</option>
+                  <option value="Urgent">Urgent (Address Soon)</option>
+                  <option value="Monitor" selected>Monitor (Keep Under Review)</option>
+                  <option value="Satisfactory">Satisfactory (Good)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Current Odometer (km)</label>
+                <input id="log-odometer" type="number" required value="142650" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#0F766E]" />
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Evidence Source Tier</label>
+              <select id="log-source" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#0F766E]">
+                <option value="Accredited Scanner Telemetry">Accredited Scanner Telemetry (Launch / JDiag / Ancel)</option>
+                <option value="Certified Technician Inspection">Certified Technician Inspection (Anbrevy Auto)</option>
+                <option value="Owner Submission">Owner Submission / Receipt Upload</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Technical Finding &amp; Measurements</label>
+              <textarea id="log-notes" rows="3" required placeholder="e.g., Ancel BA101 tested 460 CCA (78% SOH), charging voltage 14.1V. Front brake pads measured at 4.2mm." class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#0F766E]"></textarea>
+            </div>
+
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-bold transition">
+              Append Verified Record to Passport
+            </button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 3: REPAIR QUOTATION AUDITOR                                     -->
+    <!-- =================================================================== -->
+    <section id="tab-auditor" class="hidden space-y-6">
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-5">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 border-b border-slate-100 pb-4">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-[#0F766E]">Independent Cost &amp; Scope Protection</span>
+            <h2 class="text-xl font-extrabold text-slate-900 mt-1">Repair Quotation Intelligence &amp; Overcharge Auditor</h2>
+            <p class="text-xs sm:text-sm text-slate-600 mt-0.5">
+              Compare an itemized workshop quotation against ANBREVY’s Kampala parts &amp; labour benchmarks to detect inflated pricing, duplicate charges, or premature replacements.
+            </p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="addQuoteRow()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition">
+              + Add Quote Line
+            </button>
+            <button onclick="runQuoteAudit()" class="px-4 py-2 rounded-xl bg-[#0F766E] hover:bg-teal-700 text-white text-xs sm:text-sm font-bold shadow-sm transition">
+              Audit Quotation Now
+            </button>
+          </div>
+        </div>
+
+        <!-- Editable Quotation Table -->
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr class="bg-slate-50 border-b border-slate-200 text-slate-600 uppercase text-[11px] tracking-wider">
+                <th class="py-3 px-3 font-bold">Proposed Item / Service</th>
+                <th class="py-3 px-3 font-bold">Category</th>
+                <th class="py-3 px-3 font-bold text-right">Garage Quote (UGX)</th>
+                <th class="py-3 px-3 font-bold text-right">ANBREVY Benchmark (UGX)</th>
+                <th class="py-3 px-3 font-bold">Audit Verdict</th>
+                <th class="py-3 px-2 text-center">Action</th>
+              </tr>
+            </thead>
+            <tbody id="quote-table-body" class="divide-y divide-slate-100">
+              <!-- Populated via JS -->
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Audit Summary Cards -->
+        <div id="quote-audit-summary" class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
+          <!-- Populated via JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 4: PARTS COMPATIBILITY & PRE-TRIP READINESS                     -->
+    <!-- =================================================================== -->
+    <section id="tab-parts" class="hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Left: Vehicle-Specific Parts Compatibility Checker -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-4">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-[#0F766E]">VIN / Chassis &amp; Engine-Code Matching</span>
+            <h2 class="text-lg sm:text-xl font-extrabold text-slate-900 mt-1">Vehicle-Specific Parts Compatibility</h2>
+            <p class="text-xs text-slate-600 mt-0.5">
+              Eliminate wrong-part purchases across JDM/European trims and motorcycle variants by matching against exact chassis &amp; engine codes.
+            </p>
+          </div>
+
+          <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 text-xs flex flex-wrap items-center justify-between gap-2">
+            <span>Target Vehicle: <strong id="parts-vehicle-name" class="text-slate-900">2013 Toyota Corolla Fielder</strong></span>
+            <span>Engine/Chassis: <strong id="parts-vehicle-code" class="font-mono text-[#0F766E]">2ZR-FAE / ZRE162</strong></span>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Select Component Category to Verify</label>
+            <select id="parts-selector" onchange="renderPartsMatch()" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#0F766E]">
+              <option value="brakes">Front Brake Pad Set / Brake Shoes</option>
+              <option value="transmission">Transmission Fluid (CVT-FE) / Engine Oil Spec</option>
+              <option value="ignition">Ignition Coil Pack / Spark Plugs (Iridium)</option>
+              <option value="suspension">Front Shock Absorbers &amp; Stabilizer Links</option>
+              <option value="chain">Drive Chain &amp; Sprocket Kit / Air Filter</option>
+            </select>
+          </div>
+
+          <div id="parts-result-card" class="rounded-2xl border border-emerald-200 bg-emerald-50/40 p-4 space-y-2.5">
+            <!-- Populated via JS -->
+          </div>
+        </div>
+
+        <!-- Right: Pre-Trip Journey Readiness Checklist Generator -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-4">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-[#0F766E]">Trip Safety &amp; Breakdown Prevention</span>
+            <h2 class="text-lg sm:text-xl font-extrabold text-slate-900 mt-1">Pre-Trip Journey Readiness Advisor</h2>
+            <p class="text-xs text-slate-600 mt-0.5">
+              Generates a vehicle-specific safety checklist combining route distance with open alerts on your Digital Vehicle Passport.
+            </p>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Select Planned Route / Duty Cycle</label>
+            <select id="trip-route-selector" onchange="renderTripChecklist()" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#0F766E]">
+              <option value="mbarara">Kampala &rarr; Mbarara / Kabale Highway (~270–410 km)</option>
+              <option value="gulu">Kampala &rarr; Gulu / Northern Corridor (~340 km)</option>
+              <option value="jinja">Kampala &rarr; Jinja / Eastern Highway (~85 km)</option>
+              <option value="boda">Daily Kampala Metropolitan / Commercial Duty Cycle</option>
+            </select>
+          </div>
+
+          <div id="trip-readiness-box" class="space-y-3">
+            <!-- Populated via JS -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 5: PRINTABLE OFFICIAL VEHICLE HEALTH REPORT (PDF)               -->
+    <!-- =================================================================== -->
+    <section id="tab-report" class="hidden space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 bg-white p-4 rounded-2xl border border-slate-200 shadow-sm no-print">
+        <div>
+          <h2 class="text-base font-bold text-slate-900">Official ANBREVY Vehicle Health &amp; Inspection Report</h2>
+          <p class="text-xs text-slate-500">Formatted for A4 printing or saving as a PDF deliverable for motorists, buyers, fleets, and insurers.</p>
+        </div>
+        <button onclick="window.print()" class="px-4 py-2.5 rounded-xl bg-[#0F766E] hover:bg-teal-700 text-white text-xs sm:text-sm font-bold shadow-sm flex items-center gap-2 self-start sm:self-auto transition">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M6 9V2h12v7M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2" />
+            <rect x="6" y="14" width="12" height="8" />
+          </svg>
+          <span>Print / Save as PDF</span>
+        </button>
+      </div>
+
+      <!-- Printable A4 Report Sheet -->
+      <div id="printable-report-sheet" class="print-only-container bg-white rounded-2xl border border-slate-300 shadow-sm p-6 sm:p-8 max-w-4xl mx-auto space-y-6">
+        <!-- Report Letterhead -->
+        <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4 border-b-2 border-slate-900 pb-4">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="px-2.5 py-1 rounded bg-slate-900 text-white font-extrabold text-xs tracking-widest">ANBREVY</span>
+              <span class="text-lg font-extrabold text-slate-900">AutoCare Intelligence</span>
+            </div>
+            <p class="text-xs text-slate-600 mt-1">Anbrevy Group Limited &bull; P.O. Box 116688, Wakiso, Uganda &bull; Tel: +256 705 577 660</p>
+            <p class="text-[11px] text-slate-500">BRN: 80034346749806 &bull; URA TIN: 1052738518 &bull; Independent Vehicle Condition &amp; Diagnostic Assessment</p>
+          </div>
+          <div class="sm:text-right">
+            <span class="inline-block px-3 py-1 rounded-lg bg-teal-50 text-[#0F766E] border border-teal-300 font-mono text-xs font-bold" id="rep-doc-no">RPT-ANB-00001-2026</span>
+            <p class="text-xs text-slate-600 mt-1">Issued: <strong id="rep-date">12 Dec 2026</strong></p>
+            <p class="text-xs text-slate-600">Health Index: <strong id="rep-score" class="text-slate-900">74 / 100</strong></p>
+          </div>
+        </div>
+
+        <!-- Vehicle & Owner Block -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-slate-50 p-4 rounded-xl border border-slate-200 text-xs">
+          <div>
+            <span class="text-slate-400 block uppercase text-[10px] font-bold">Vehicle &amp; Model</span>
+            <strong id="rep-vehicle" class="text-slate-900">2013 Toyota Corolla Fielder</strong>
+          </div>
+          <div>
+            <span class="text-slate-400 block uppercase text-[10px] font-bold">Registration / ID</span>
+            <strong id="rep-reg" class="text-slate-900">UBL 418K (ANB-00001)</strong>
+          </div>
+          <div>
+            <span class="text-slate-400 block uppercase text-[10px] font-bold">Chassis / Engine Code</span>
+            <strong id="rep-vin" class="font-mono text-slate-900">ZRE162-7049182 / 2ZR-FAE</strong>
+          </div>
+          <div>
+            <span class="text-slate-400 block uppercase text-[10px] font-bold">Odometer Reading</span>
+            <strong id="rep-odo" class="text-slate-900">142,500 km</strong>
+          </div>
+        </div>
+
+        <!-- Subsystem Findings Table -->
+        <div>
+          <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-700 mb-2">1. Multi-Level Subsystem Inspection &amp; Diagnostic Summary</h3>
+          <table class="w-full border-collapse border border-slate-300 text-xs">
+            <thead>
+              <tr class="bg-slate-100 text-slate-800">
+                <th class="border border-slate-300 py-2 px-3 text-left">Subsystem</th>
+                <th class="border border-slate-300 py-2 px-3 text-left">Status Tier</th>
+                <th class="border border-slate-300 py-2 px-3 text-left">Technical Measurements &amp; Evidence</th>
+                <th class="border border-slate-300 py-2 px-3 text-left">Source Tier</th>
+              </tr>
+            </thead>
+            <tbody id="rep-subsystems-body">
+              <!-- Populated via JS -->
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Recorded Service & Inspection History -->
+        <div>
+          <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-700 mb-2">2. Verified Longitudinal Passport History</h3>
+          <table class="w-full border-collapse border border-slate-300 text-xs">
+            <thead>
+              <tr class="bg-slate-100 text-slate-800">
+                <th class="border border-slate-300 py-2 px-3 text-left">Date</th>
+                <th class="border border-slate-300 py-2 px-3 text-left">Odometer</th>
+                <th class="border border-slate-300 py-2 px-3 text-left">Event &amp; Technical Summary</th>
+                <th class="border border-slate-300 py-2 px-3 text-left">Provenance</th>
+              </tr>
+            </thead>
+            <tbody id="rep-timeline-body">
+              <!-- Populated via JS -->
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Scope & Liability Governance Footer -->
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 text-[11px] text-slate-600 space-y-1">
+          <p class="font-bold text-slate-800">Independent Condition Assessment Scope &amp; Governance Notice:</p>
+          <p>
+            1. This document is an independent technical condition assessment issued by ANBREVY AutoCare Intelligence (Anbrevy Group Limited) at the recorded date and odometer reading; it is not a statutory government roadworthiness certificate.
+          </p>
+          <p>
+            2. Diagnostic trouble code scans reflect electronic modules accessible via supported OBD-II/EFI interfaces at the time of testing. ANBREVY accepts zero undisclosed commissions from workshops or parts vendors.
+          </p>
+        </div>
+
+        <div class="flex flex-col sm:flex-row sm:justify-between gap-4 pt-4 border-t border-slate-200 text-xs text-slate-600">
+          <div>
+            <p>Technical Lead Sign-Off: <strong>___________________________</strong></p>
+            <p class="text-[11px] text-slate-400 mt-0.5">Accredited Automotive / Motorcycle Specialist (Anbrevy Auto)</p>
+          </div>
+          <div class="sm:text-right">
+            <p>Systems &amp; Data Integrity Verification: <strong>ANBREVY-ITC-VERIFIED</strong></p>
+            <p class="text-[11px] text-slate-400 mt-0.5">Proudly Ugandan &bull; Championing Quality &amp; Local Reliability (BUBU)</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 1: SIMULATED QR / NFC VEHICLE TAG PASSPORT VIEW                 -->
+  <!-- ===================================================================== -->
+  <div id="qr-modal" class="fixed inset-0 z-50 hidden bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl max-w-md w-full border border-slate-200 shadow-2xl overflow-hidden">
+      <div class="bg-[#1E293B] text-white px-5 py-4 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+          <h3 class="font-bold text-sm">Tamper-Evident QR / NFC Vehicle Tag</h3>
+        </div>
+        <button onclick="closeQrModal()" class="text-slate-400 hover:text-white text-lg font-bold leading-none">&times;</button>
+      </div>
+      <div class="p-6 text-center space-y-4">
+        <div class="inline-block p-4 rounded-2xl border-2 border-dashed border-teal-600 bg-teal-50/40">
+          <!-- Clean crisp inline SVG QR code representation -->
+          <svg class="w-36 h-36 mx-auto text-slate-900" viewBox="0 0 100 100" fill="currentColor">
+            <rect x="5" y="5" width="28" height="28" fill="none" stroke="currentColor" stroke-width="5"/>
+            <rect x="12" y="12" width="14" height="14"/>
+            <rect x="67" y="5" width="28" height="28" fill="none" stroke="currentColor" stroke-width="5"/>
+            <rect x="74" y="12" width="14" height="14"/>
+            <rect x="5" y="67" width="28" height="28" fill="none" stroke="currentColor" stroke-width="5"/>
+            <rect x="12" y="74" width="14" height="14"/>
+            <rect x="40" y="8" width="6" height="6"/><rect x="52" y="8" width="6" height="12"/>
+            <rect x="40" y="22" width="12" height="6"/><rect x="8" y="42" width="12" height="6"/>
+            <rect x="26" y="40" width="6" height="14"/><rect x="40" y="40" width="20" height="20" rx="3" fill="#0F766E"/>
+            <rect x="66" y="42" width="8" height="12"/><rect x="82" y="40" width="12" height="6"/>
+            <rect x="42" y="68" width="10" height="6"/><rect x="60" y="66" width="6" height="14"/>
+            <rect x="72" y="72" width="12" height="8"/><rect x="88" y="82" width="7" height="12"/>
+            <rect x="42" y="84" width="14" height="10"/>
+          </svg>
+          <p id="qr-tag-id" class="font-mono font-extrabold text-sm text-slate-900 mt-2">ANB-00001</p>
+          <p class="text-[10px] uppercase tracking-wider text-[#0F766E] font-bold">Scan for Verified Health Passport</p>
+        </div>
+
+        <div class="bg-slate-50 rounded-xl p-3.5 text-left text-xs space-y-1.5 border border-slate-200">
+          <div class="flex justify-between">
+            <span class="text-slate-500">Vehicle:</span>
+            <strong id="qr-vehicle-title" class="text-slate-900">2013 Toyota Corolla Fielder</strong>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-slate-500">Plate / Chassis:</span>
+            <strong id="qr-vehicle-reg" class="font-mono text-slate-900">UBL 418K &bull; ZRE162-7049182</strong>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-slate-500">Passport Status:</span>
+            <strong id="qr-vehicle-status" class="text-amber-700">Attention Required (74/100)</strong>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-slate-500">Privacy Guard:</span>
+            <span class="text-emerald-700 font-semibold">Owner Phone/Address Masked</span>
+          </div>
+        </div>
+
+        <button onclick="closeQrModal()" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition">
+          Done
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 2: ENROLL NEW VEHICLE INTO DIGITAL PASSPORT                     -->
+  <!-- ===================================================================== -->
+  <div id="enroll-modal" class="fixed inset-0 z-50 hidden bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl max-w-lg w-full border border-slate-200 shadow-2xl overflow-hidden">
+      <div class="bg-[#1E293B] text-white px-5 py-4 flex items-center justify-between">
+        <h3 class="font-bold text-sm">Enroll New Vehicle onto ANBREVY Passport</h3>
+        <button onclick="closeEnrollModal()" class="text-slate-400 hover:text-white text-lg font-bold leading-none">&times;</button>
+      </div>
+      <form onsubmit="submitEnrollVehicle(event)" class="p-5 space-y-3.5 text-sm">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Vehicle Category</label>
+            <select id="en-category" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm bg-white">
+              <option value="Passenger Car">Passenger Car</option>
+              <option value="Motorcycle (EFI / Carburettor)">Motorcycle (EFI / Carburettor)</option>
+              <option value="Electric Motorcycle (BMS)">Electric Motorcycle (BMS)</option>
+              <option value="Commercial Van / Light Truck">Commercial Van / Light Truck</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Registration Plate</label>
+            <input id="en-plate" type="text" required placeholder="e.g., UBP 512D" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm uppercase" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Make, Model &amp; Year</label>
+            <input id="en-model" type="text" required placeholder="e.g., 2015 Subaru Forester" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Engine Code &amp; Fuel</label>
+            <input id="en-engine" type="text" required placeholder="e.g., 2.0L FB20 Petrol" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Chassis / VIN Number</label>
+            <input id="en-vin" type="text" required placeholder="e.g., SJ5-048291" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm font-mono uppercase" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Current Odometer (km)</label>
+            <input id="en-odo" type="number" required placeholder="e.g., 98400" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Owner / Fleet Operator Name</label>
+          <input id="en-owner" type="text" required placeholder="e.g., Sarah Namukasa (Wakiso)" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm" />
+        </div>
+
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeEnrollModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">Cancel</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-[#0F766E] hover:bg-teal-700 text-white text-xs font-bold">Create Digital Passport</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="bg-white border-t border-slate-200 mt-10 py-4 text-center text-xs text-slate-500 no-print">
+    <div class="max-w-7xl mx-auto px-4">
+      <strong class="text-slate-700">ANBREVY GROUP LIMITED</strong> &bull; Anbrevy IT Consults &amp; Anbrevy Auto &bull; P.O. Box 116688, Wakiso, Uganda &bull; Proudly Ugandan (BUBU)
+    </div>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- APPLICATION STATE & INTERACTIVE LOGIC                                 -->
+  <!-- ===================================================================== -->
+  <script>
+    // Pre-loaded Ugandan Pilot Vehicle Datasets
+    const vehicles = [
+      {
+        id: "ANB-00001",
+        category: "Passenger Car • JDM Import",
+        title: "2013 Toyota Corolla Fielder",
+        plate: "UBL 418K",
+        owner: "David Mukasa (Kampala)",
+        lastInspected: "10 Dec 2026",
+        vin: "ZRE162-7049182",
+        engine: "1.8L Petrol (2ZR-FAE)",
+        ecu: "OBD-II / CAN (Verified)",
+        odometer: 142500,
+        spend: "UGX 1,480,000",
+        nextService: "145,000 km / Feb 2027",
+        score: 74,
+        overallStatus: "Attention Required",
+        headline: "Moderately Healthy — 1 Urgent Item",
+        summary: "Front brake pads approaching minimum threshold (3.1 mm) and stored lean-mixture code P0171 require targeted verification before highway travel.",
+        subsystems: [
+          { name: "ECU / OBD-II Scan", status: "Urgent", detail: "Stored DTC P0171 (System Too Lean Bank 1). Live fuel trim +16.4%. Inspect MAF sensor & intake boot before replacing parts.", source: "Accredited Scanner Telemetry" },
+          { name: "Braking System", status: "Urgent", detail: "Front inner pads at 3.1 mm (replace within 1,500 km). Disc rotors within spec; brake fluid moisture 1.8%.", source: "Certified Technician Inspection" },
+          { name: "12V Battery & Charging", status: "Satisfactory", detail: "Ancel BA101 test: 485 CCA (84% SOH), cranking 10.6V, alternator charging 14.15V under load.", source: "Accredited Scanner Telemetry" },
+          { name: "Tyres & Tread Depth", status: "Monitor", detail: "Front 4.0 mm, Rear 5.2 mm (195/65 R15). Slight inner shoulder wear on front-left—wheel alignment advised.", source: "Certified Technician Inspection" },
+          { name: "Suspension & Steering", status: "Monitor", detail: "Minor hairline cracking on front lower control arm bush; no ball-joint play detected.", source: "Certified Technician Inspection" },
+          { name: "Engine Compression & Oil", status: "Satisfactory", detail: "Cylinders 1–4 balanced (172–176 PSI). Clean 5W-30 synthetic oil level; zero external gasket leaks.", source: "Certified Technician Inspection" }
+        ],
+        timeline: [
+          { date: "10 Dec 2026", odo: "142,500 km", title: "Comprehensive Vehicle Health Check & OBD-II Scan", desc: "Flagged P0171 lean trim and 3.1 mm front brake pads. Issued repair quote audit benchmark.", source: "Accredited Scanner Telemetry" },
+          { date: "18 Sep 2026", odo: "138,100 km", title: "Verified Routine Service & CVT Fluid Change", desc: "Replaced engine oil (5W-30), oil filter, air filter, and 4L Toyota CVT-FE fluid via Anbrevy Auto partner.", source: "Certified Technician Inspection" },
+          { date: "04 May 2026", odo: "131,000 km", title: "Japan Export & Auction Grade Provenance Check", desc: "Confirmed JDM export odometer 118,400 km at Mombasa port entry; no structural accident frame damage.", source: "Verified External API" }
+        ],
+        partsCatalog: {
+          brakes: { partName: "Front Disc Brake Pad Set (4-Piece)", oem: "04465-12610 (Advics / Akebono)", fitment: "Verified Exact Match", priceRange: "UGX 135,000 – 185,000", notes: "Matches ZRE162G 1.8L 2ZR-FAE front caliper bracket; do not buy ZRE142 older-gen pads." },
+          transmission: { partName: "Genuine CVT Fluid FE (4 Litres)", oem: "08886-02505 (Toyota CVT-FE)", fitment: "Verified Exact Match", priceRange: "UGX 210,000 – 250,000", notes: "Strictly use CVT-FE (not ATF WS) for K311/K313 Super CVT-i transmission." },
+          ignition: { partName: "Denso Iridium Spark Plugs (Set of 4)", oem: "90919-01253 (SC20HR11)", fitment: "Verified Exact Match", priceRange: "UGX 140,000 – 180,000", notes: "Long-reach 12mm thread specific to 2ZR-FAE Valvematic cylinder head." },
+          suspension: { partName: "Front Gas Shock Absorber Pair (LH/RH)", oem: "48510-80596 / 48520-80312 (KYB)", fitment: "Verified Exact Match", priceRange: "UGX 460,000 – 540,000", notes: "Verify 2WD ZRE162G mounting collar vs. 4WD ZRE165G before fitting." },
+          chain: { partName: "Engine Air Filter & Cabin Filter Kit", oem: "17801-21050 / 87139-52040", fitment: "Verified Exact Match", priceRange: "UGX 55,000 – 80,000", notes: "Recommended replacement every 10,000 km under dusty Kampala road conditions." }
+        }
+      },
+      {
+        id: "ANB-00002",
+        category: "Passenger Car • JDM Import",
+        title: "2011 Toyota Wish 1.8X",
+        plate: "UBN 792M",
+        owner: "Grace Nakato (Entebbe Road)",
+        lastInspected: "08 Dec 2026",
+        vin: "ZGE20-0084319",
+        engine: "1.8L Petrol (2ZR-FAE)",
+        ecu: "OBD-II / CAN (Verified)",
+        odometer: 168200,
+        spend: "UGX 920,000",
+        nextService: "172,000 km / Mar 2027",
+        score: 91,
+        overallStatus: "Satisfactory",
+        headline: "Pre-Purchase Certified — Strong Condition",
+        summary: "Zero active ECU/ABS/SRS fault codes, strong battery CCA, and recently serviced suspension make this vehicle road-ready.",
+        subsystems: [
+          { name: "ECU / OBD-II Scan", status: "Satisfactory", detail: "0 stored or pending DTCs across Engine, CVT, ABS, and SRS modules.", source: "Accredited Scanner Telemetry" },
+          { name: "12V Battery & Charging", status: "Satisfactory", detail: "520 CCA measured (91% SOH); alternator output steady at 14.2V.", source: "Accredited Scanner Telemetry" },
+          { name: "Braking System", status: "Satisfactory", detail: "Front pads 7.4 mm, rear pads 6.8 mm; ABS wheel speed sensors verified.", source: "Certified Technician Inspection" },
+          { name: "Tyres & Tread Depth", status: "Satisfactory", detail: "All four 195/65 R15 tyres at 6.1–6.5 mm even tread depth.", source: "Certified Technician Inspection" },
+          { name: "Suspension & Steering", status: "Monitor", detail: "Rear shock dust boots slightly torn; damping performance remains firm.", source: "Certified Technician Inspection" },
+          { name: "Engine & Cooling", status: "Satisfactory", detail: "Operating temp 89°C; Toyota Super Long Life Coolant concentration verified.", source: "Certified Technician Inspection" }
+        ],
+        timeline: [
+          { date: "08 Dec 2026", odo: "168,200 km", title: "ANBREVY Pre-Purchase Certification Completed", desc: "Passed 60-point inspection and multi-system diagnostic audit prior to buyer handover.", source: "Certified Technician Inspection" },
+          { date: "14 Aug 2026", odo: "162,000 km", title: "Front Suspension & Stabilizer Link Replacement", desc: "Fitted new KYB stabilizer links and aligned front geometry.", source: "Owner Submission" }
+        ],
+        partsCatalog: {
+          brakes: { partName: "Front Disc Brake Pad Set", oem: "04465-44170 (Advics)", fitment: "Verified Exact Match", priceRange: "UGX 145,000 – 190,000", notes: "Specific to ZGE20W 7-seater chassis weight rating." },
+          transmission: { partName: "Genuine CVT Fluid TC / FE", oem: "08886-02105", fitment: "Verified Exact Match", priceRange: "UGX 200,000 – 240,000", notes: "Check dipstick/overflow plug stamping on 2011 ZGE20W gearbox." },
+          ignition: { partName: "Denso Iridium Spark Plugs (4x)", oem: "90919-01253", fitment: "Verified Exact Match", priceRange: "UGX 140,000 – 180,000", notes: "Direct OEM fit for 2ZR-FAE engine." },
+          suspension: { partName: "Front Stabilizer Link Pair", oem: "48820-42030", fitment: "Verified Exact Match", priceRange: "UGX 90,000 – 130,000", notes: "High-wear item on Kampala speed humps." },
+          chain: { partName: "Engine & Cabin Air Filter Set", oem: "17801-21050 / 87139-52040", fitment: "Verified Exact Match", priceRange: "UGX 55,000 – 80,000", notes: "Standard ZGE20W airbox fitment." }
+        }
+      },
+      {
+        id: "ANB-00003",
+        category: "Motorcycle • Commuter / Boda Fleet",
+        title: "2022 Bajaj Boxer BM150 UG",
+        plate: "UFM 304P",
+        owner: "Peter Ssemwogerere (Ntinda Stage)",
+        lastInspected: "11 Dec 2026",
+        vin: "MD2A21BX9NWL48210",
+        engine: "144.8cc 4-Stroke Carburettor",
+        ecu: "Non-ECU / Mechanical & Electrical Protocol",
+        odometer: 48900,
+        spend: "UGX 410,000",
+        nextService: "50,000 km / Jan 2027",
+        score: 52,
+        overallStatus: "Critical Alert",
+        headline: "Critical Safety Alert — Immediate Brake & Chain Service",
+        summary: "Rear drum brake lining worn past safety limit and drive chain stretched beyond adjustment range. Advise immediate replacement before commercial passenger duty.",
+        subsystems: [
+          { name: "Braking System (Front/Rear)", status: "Critical", detail: "Rear brake cam indicator past wear limit; cable fraying at lever pivot. Immediate replacement required.", source: "Certified Technician Inspection" },
+          { name: "Drive Chain & Sprockets", status: "Critical", detail: "428H chain pitch elongation >2.5% with hooked rear sprocket teeth—high risk of chain derailment.", source: "Certified Technician Inspection" },
+          { name: "12V Electrical & Charging", status: "Monitor", detail: "12V 5Ah battery resting at 12.1V; stator charging 13.6V at 4,000 RPM. Clean regulator terminals.", source: "Accredited Scanner Telemetry" },
+          { name: "Tyres & Wheel Bearings", status: "Urgent", detail: "Rear 3.00-17 tyre tread at 1.4 mm (near legal minimum); front tyre at 3.2 mm.", source: "Certified Technician Inspection" },
+          { name: "Engine Compression & Carb", status: "Satisfactory", detail: "Compression 148 PSI; clean spark plug burn; idle tuned to 1,400 RPM.", source: "Certified Technician Inspection" },
+          { name: "Front Forks & Rear Shocks", status: "Satisfactory", detail: "Fork seals dry; SNS twin rear springs intact with no oil weeping.", source: "Certified Technician Inspection" }
+        ],
+        timeline: [
+          { date: "11 Dec 2026", odo: "48,900 km", title: "Motorcycle Multi-Level Safety & Electrical Check", desc: "Flagged critical rear brake shoe wear and elongated 428H chain; generated parts list.", source: "Certified Technician Inspection" },
+          { date: "02 Nov 2026", odo: "46,200 km", title: "Engine Oil Change & Valve Clearance Tune", desc: "Replaced 20W-50 4T oil and adjusted intake/exhaust tappet clearances.", source: "Owner Submission" }
+        ],
+        partsCatalog: {
+          brakes: { partName: "Rear & Front Drum Brake Shoe Set", oem: "36DU4005 (Bajaj Genuine)", fitment: "Verified Exact Match", priceRange: "UGX 22,000 – 32,000", notes: "Fits 130mm drum hub on BM150 UG; replace rear brake cable simultaneously." },
+          transmission: { partName: "20W-50 4T Motorcycle Engine Oil (1L)", oem: "JASO MA2 Rated", fitment: "Verified Exact Match", priceRange: "UGX 18,000 – 25,000", notes: "Wet-clutch JASO MA2 specification required to prevent clutch slip." },
+          ignition: { partName: "Twin-Spark Plug Pair + CDI Check", oem: "DD111018 (Champion/Bosch)", fitment: "Verified Exact Match", priceRange: "UGX 16,000 – 24,000", notes: "BM150 DTS-i twin-spark cylinder head requires two plugs." },
+          suspension: { partName: "Front Fork Oil Seal & Bush Kit", oem: "36DU1024", fitment: "Verified Exact Match", priceRange: "UGX 25,000 – 35,000", notes: "Standard 31mm fork stanchion diameter for Boxer BM150." },
+          chain: { partName: "Heavy-Duty 428H Chain & Sprocket Kit", oem: "36DU4019 (14T / 42T)", fitment: "Verified Exact Match", priceRange: "UGX 55,000 – 75,000", notes: "Use reinforced 428H heavy-duty links for Kampala commercial boda duty." }
+        }
+      }
+    ];
+
+    // Pre-loaded Quotation Audit Lines (UGX)
+    let quoteLines = [
+      { item: "Front Brake Pad Set (OEM / Advics)", category: "Parts", quoted: 260000, benchmark: 165000, note: "Quoted 58% above Kampala market range (UGX 135k–185k)." },
+      { item: "Complete Fuel Pump Assembly Replacement", category: "Parts", quoted: 680000, benchmark: 0, note: "Unnecessary replacement: P0171 lean code requires MAF cleaning & vacuum leak check first." },
+      { item: "Computerized OBD-II Diagnostic Scan", category: "Service", quoted: 80000, benchmark: 50000, note: "Slightly above standard UGX 40k–50k diagnostic fee." },
+      { item: "Brake Pad Fitting & Caliper Lubrication Labour", category: "Labour", quoted: 50000, benchmark: 45000, note: "Fair and reasonable workshop labour rate." },
+      { item: "Duplicate 'Brake System Bleeding & Testing' Fee", category: "Labour", quoted: 60000, benchmark: 0, note: "Duplicate charge: pad replacement does not require opening hydraulic lines." }
+    ];
+
+    // Diagnostic Knowledge Base for Tab 2
+    const dtcDatabase = {
+      "P0171": {
+        code: "P0171 — System Too Lean (Bank 1)",
+        tier: "Urgent",
+        plausibility: "Mechanic's proposal to immediately replace the entire fuel pump assembly is PREMATURE and unverified.",
+        causes: [
+          "Dirty or contaminated Mass Air Flow (MAF) sensor wire (very common in dusty Kampala conditions).",
+          "Cracked rubber intake air boot or vacuum hose downstream of the MAF sensor.",
+          "Clogged in-tank fuel filter strainer (serviceable without replacing the whole pump module) or weak fuel pressure."
+        ],
+        delayRisk: "Driving long-term with a lean air-fuel mixture raises combustion temperatures and can damage the catalytic converter and exhaust valves.",
+        nextTests: "1) Clean MAF sensor and inspect intake hose for cracks; 2) Check Long-Term Fuel Trim (LTFT) at idle vs. 2,500 RPM; 3) Measure actual fuel rail pressure before approving any pump purchase."
+      },
+      "P0420": {
+        code: "P0420 — Catalyst System Efficiency Below Threshold (Bank 1)",
+        tier: "Monitor",
+        plausibility: "Replacing the catalytic converter immediately is rarely the first step—verify downstream O2 sensor response and exhaust leaks first.",
+        causes: [
+          "Lazy or fouled downstream Oxygen (O2) sensor giving false switching waveforms.",
+          "Small exhaust manifold or flange leak upstream of the catalytic converter.",
+          "Degraded catalytic converter substrate (often caused by past misfires or poor fuel quality)."
+        ],
+        delayRisk: "Low immediate breakdown risk, though fuel economy may drop slightly. If paired with flashing Check Engine Light, inspect immediately.",
+        nextTests: "1) Graph upstream vs. downstream O2 sensor voltage live data on scanner; 2) Inspect exhaust gaskets for soot leaks; 3) Confirm zero active misfire codes."
+      },
+      "P0302": {
+        code: "P0302 — Cylinder 2 Misfire Detected",
+        tier: "Critical",
+        plausibility: "Plausible ignition, spark plug, or injector fault on Cylinder 2—requires targeted swap test before buying multiple coils.",
+        causes: [
+          "Worn spark plug or failing ignition coil boot on Cylinder #2.",
+          "Clogged or stuck fuel injector on Cylinder #2.",
+          "Low compression on Cylinder #2 (valve seating or head gasket issue)."
+        ],
+        delayRisk: "HIGH RISK: Unburnt fuel entering the exhaust will rapidly overheat and destroy the catalytic converter and can stall the engine in traffic.",
+        nextTests: "1) Swap Cylinder #2 ignition coil with Cylinder #1 and check if code moves to P0301; 2) Inspect Cylinder #2 spark plug condition; 3) Run compression test if misfire persists."
+      },
+      "BATT-LOW": {
+        code: "BATT-LOW — Weak Battery CCA / Charging Voltage Drop",
+        tier: "Urgent",
+        plausibility: "Verify alternator output before buying a new battery—a failing alternator will drain a brand-new battery within days.",
+        causes: [
+          "Sulfated lead-acid battery plates (State of Health below 60% CCA).",
+          "Corroded or loose battery terminal clamps causing voltage drop.",
+          "Worn alternator brushes or slipping serpentine drive belt."
+        ],
+        delayRisk: "High probability of a no-start breakdown away from home or sudden electrical shutoff.",
+        nextTests: "1) Run Ancel BA101 CCA health test; 2) Measure charging voltage at idle and 2,000 RPM with headlights + A/C on (must hold 13.8V–14.4V)."
+      },
+      "SUSP-KNOCK": {
+        code: "SYMPTOM — Metallic Knocking Over Speed Humps & Potholes",
+        tier: "Urgent",
+        plausibility: "Common front suspension wear on Ugandan roads—do not replace complete shock assemblies without isolating bushes and links.",
+        causes: [
+          "Worn stabilizer (sway bar) end links or D-bushes.",
+          "Torn lower control arm rear compliance bushing.",
+          "Worn shock absorber top mount bearing or ball joint play."
+        ],
+        delayRisk: "Accelerates uneven tyre wear and reduces steering stability during emergency braking.",
+        nextTests: "1) Raise front axle on jack stands and perform pry-bar play check on ball joints, tie-rod ends, and stabilizer links; 2) Inspect shock shafts for oil leakage."
+      }
+    };
+
+    let activeVehicleIndex = 0;
+
+    // Initialize Application
+    window.addEventListener('DOMContentLoaded', () => {
+      populateVehicleSelector();
+      renderActiveVehicle();
+      loadSampleDtc('P0171');
+      runQuoteAudit();
+    });
+
+    function showToast(message, isWarning = false) {
+      const box = document.getElementById('toast-box');
+      const icon = document.getElementById('toast-icon');
+      const msg = document.getElementById('toast-msg');
+      msg.textContent = message;
+      icon.className = isWarning
+        ? 'w-2.5 h-2.5 rounded-full bg-amber-400 shrink-0'
+        : 'w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0';
+      box.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        box.classList.add('hidden');
+      }, 3600);
+    }
+
+    function populateVehicleSelector() {
+      const sel = document.getElementById('vehicle-selector');
+      sel.innerHTML = vehicles.map((v, idx) => `
+        <option value="${idx}" ${idx === activeVehicleIndex ? 'selected' : ''}>
+          ${v.id} — ${v.title} (${v.plate}) • ${v.odometer.toLocaleString()} km
+        </option>
+      `).join('');
+    }
+
+    function handleVehicleChange(idx) {
+      activeVehicleIndex = parseInt(idx, 10);
+      renderActiveVehicle();
+      showToast(`Switched active passport to ${vehicles[activeVehicleIndex].id} (${vehicles[activeVehicleIndex].title})`);
+    }
+
+    function getStatusBadgeClasses(status) {
+      const s = status.toLowerCase();
+      if (s.includes('critical')) return 'bg-red-50 text-[#DC2626] border-red-200';
+      if (s.includes('urgent') || s.includes('attention')) return 'bg-amber-50 text-[#D97706] border-amber-200';
+      if (s.includes('monitor')) return 'bg-sky-50 text-[#0284C7] border-sky-200';
+      return 'bg-emerald-50 text-[#059669] border-emerald-200';
+    }
+
+    function getSourceBadgeClasses(source) {
+      const s = source.toLowerCase();
+      if (s.includes('scanner')) return 'bg-emerald-50 text-emerald-800 border-emerald-200';
+      if (s.includes('technician')) return 'bg-teal-50 text-teal-800 border-teal-200';
+      if (s.includes('api')) return 'bg-sky-50 text-sky-800 border-sky-200';
+      return 'bg-slate-100 text-slate-700 border-slate-200';
+    }
+
+    function renderActiveVehicle() {
+      const v = vehicles[activeVehicleIndex];
+
+      // Header quick badges
+      document.getElementById('header-vehicle-badges').innerHTML = `
+        <span class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-200 border border-slate-700 font-mono">${v.vin}</span>
+        <span class="px-2.5 py-1 rounded-lg font-semibold border ${getStatusBadgeClasses(v.overallStatus)}">${v.overallStatus} (${v.score}/100)</span>
+      `;
+
+      // Tab 1: Passport Identity Card
+      document.getElementById('vp-id-badge').textContent = v.id;
+      document.getElementById('vp-type-badge').textContent = v.category;
+      const overallBadge = document.getElementById('vp-overall-badge');
+      overallBadge.textContent = v.overallStatus;
+      overallBadge.className = `px-2.5 py-1 rounded-lg border text-xs font-semibold ${getStatusBadgeClasses(v.overallStatus)}`;
+
+      document.getElementById('vp-title').textContent = v.title;
+      document.getElementById('vp-subtitle').textContent = `Reg: ${v.plate} • Owner: ${v.owner} • Last Inspected: ${v.lastInspected}`;
+      document.getElementById('vp-vin').textContent = v.vin;
+      document.getElementById('vp-engine').textContent = v.engine;
+      document.getElementById('vp-ecu').textContent = v.ecu;
+      document.getElementById('vp-odometer').textContent = `${v.odometer.toLocaleString()} km`;
+      document.getElementById('vp-spend').textContent = v.spend;
+      document.getElementById('vp-next-service').textContent = v.nextService;
+
+      // Score Ring
+      document.getElementById('vp-score-value').textContent = v.score;
+      document.getElementById('vp-score-headline').textContent = v.headline;
+      document.getElementById('vp-score-summary').textContent = v.summary;
+      const ring = document.getElementById('vp-score-ring');
+      if (v.score < 60) {
+        ring.className = 'w-24 h-24 rounded-full border-8 border-[#DC2626] flex flex-col items-center justify-center shrink-0 bg-red-50/40';
+      } else if (v.score < 85) {
+        ring.className = 'w-24 h-24 rounded-full border-8 border-[#D97706] flex flex-col items-center justify-center shrink-0 bg-amber-50/40';
+      } else {
+        ring.className = 'w-24 h-24 rounded-full border-8 border-[#059669] flex flex-col items-center justify-center shrink-0 bg-emerald-50/40';
+      }
+
+      // Counts
+      let cCrit = 0, cUrg = 0, cMon = 0, cSat = 0;
+      v.subsystems.forEach(s => {
+        if (s.status === 'Critical') cCrit++;
+        else if (s.status === 'Urgent') cUrg++;
+        else if (s.status === 'Monitor') cMon++;
+        else cSat++;
+      });
+      document.getElementById('count-critical').textContent = cCrit;
+      document.getElementById('count-urgent').textContent = cUrg;
+      document.getElementById('count-monitor').textContent = cMon;
+      document.getElementById('count-satisfactory').textContent = cSat;
+
+      // Subsystems Grid
+      document.getElementById('subsystem-grid').innerHTML = v.subsystems.map(sub => `
+        <div class="rounded-xl border border-slate-200 p-4 bg-slate-50/60 flex flex-col justify-between space-y-3">
+          <div>
+            <div class="flex items-start justify-between gap-2">
+              <h4 class="font-bold text-sm text-slate-900">${sub.name}</h4>
+              <span class="px-2 py-0.5 rounded-md border text-[11px] font-bold shrink-0 ${getStatusBadgeClasses(sub.status)}">${sub.status}</span>
+            </div>
+            <p class="text-xs text-slate-600 mt-2 leading-relaxed">${sub.detail}</p>
+          </div>
+          <div class="pt-2 border-t border-slate-200/70">
+            <span class="inline-block px-2 py-0.5 rounded border text-[10px] font-semibold ${getSourceBadgeClasses(sub.source)}">${sub.source}</span>
+          </div>
+        </div>
+      `).join('');
+
+      // Timeline
+      document.getElementById('timeline-container').innerHTML = v.timeline.map(ev => `
+        <div class="flex gap-3.5 items-start p-3.5 rounded-xl border border-slate-200 bg-white">
+          <div class="w-2.5 h-2.5 rounded-full bg-[#0F766E] mt-1.5 shrink-0"></div>
+          <div class="flex-1">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1">
+              <h4 class="font-bold text-sm text-slate-900">${ev.title}</h4>
+              <div class="flex items-center gap-2 text-xs">
+                <span class="font-mono font-semibold text-slate-500">${ev.odo}</span>
+                <span class="text-slate-300">&bull;</span>
+                <span class="font-semibold text-slate-700">${ev.date}</span>
+              </div>
+            </div>
+            <p class="text-xs text-slate-600 mt-1 leading-relaxed">${ev.desc}</p>
+            <span class="inline-block mt-2 px-2 py-0.5 rounded border text-[10px] font-semibold ${getSourceBadgeClasses(ev.source)}">${ev.source}</span>
+          </div>
+        </div>
+      `).join('');
+
+      // Sync Odometer default on Tab 2
+      document.getElementById('log-odometer').value = v.odometer + 120;
+
+      // Sync Tab 4 Parts & Trip
+      document.getElementById('parts-vehicle-name').textContent = v.title;
+      document.getElementById('parts-vehicle-code').textContent = `${v.engine} / ${v.vin}`;
+      renderPartsMatch();
+      renderTripChecklist();
+
+      // Sync Tab 5 Printable Report
+      renderPrintableReport();
+
+      // Sync QR Modal
+      document.getElementById('qr-tag-id').textContent = v.id;
+      document.getElementById('qr-vehicle-title').textContent = v.title;
+      document.getElementById('qr-vehicle-reg').textContent = `${v.plate} • ${v.vin}`;
+      document.getElementById('qr-vehicle-status').textContent = `${v.overallStatus} (${v.score}/100)`;
+    }
+
+    function switchTab(tabKey) {
+      const tabs = ['passport', 'advisor', 'auditor', 'parts', 'report'];
+      tabs.forEach(t => {
+        const sec = document.getElementById(`tab-${t}`);
+        const btn = document.getElementById(`nav-${t}`);
+        if (t === tabKey) {
+          sec.classList.remove('hidden');
+          btn.classList.remove('border-transparent', 'text-slate-600');
+          btn.classList.add('border-[#0F766E]', 'text-[#0F766E]');
+        } else {
+          sec.classList.add('hidden');
+          btn.classList.remove('border-[#0F766E]', 'text-[#0F766E]');
+          btn.classList.add('border-transparent', 'text-slate-600');
+        }
+      });
+      if (tabKey === 'report') {
+        renderPrintableReport();
+      }
+    }
+
+    // ===================================================================
+    // TAB 2 LOGIC: DIAGNOSTIC & MAINTENANCE SECOND OPINION
+    // ===================================================================
+    function loadSampleDtc(codeKey) {
+      const codeInput = document.getElementById('dtc-code-input');
+      const sympInput = document.getElementById('dtc-symptom-input');
+      if (codeKey === 'P0171') {
+        codeInput.value = 'P0171';
+        sympInput.value = 'High fuel consumption, rough idle; mechanic wants to replace entire fuel pump assembly.';
+      } else if (codeKey === 'P0420') {
+        codeInput.value = 'P0420';
+        sympInput.value = 'Check engine light on; workshop quoted UGX 1.4M for catalytic converter replacement.';
+      } else if (codeKey === 'P0302') {
+        codeInput.value = 'P0302';
+        sympInput.value = 'Engine shaking on acceleration and flashing check engine light.';
+      } else if (codeKey === 'BATT-LOW') {
+        codeInput.value = 'BATT-LOW';
+        sympInput.value = 'Slow morning cranking; battery seller says replace battery immediately without alternator check.';
+      } else if (codeKey === 'SUSP-KNOCK') {
+        codeInput.value = '';
+        sympInput.value = 'Front metallic knocking noise over Kampala speed humps and rough murram.';
+      }
+      analyzeDiagnostic();
+    }
+
+    function analyzeDiagnostic() {
+      const rawCode = document.getElementById('dtc-code-input').value.trim().toUpperCase();
+      const rawSymp = document.getElementById('dtc-symptom-input').value.trim();
+
+      let entry = dtcDatabase[rawCode];
+      if (!entry) {
+        if (rawSymp.toLowerCase().includes('knock') || rawSymp.toLowerCase().includes('bump') || rawSymp.toLowerCase().includes('shock')) {
+          entry = dtcDatabase['SUSP-KNOCK'];
+        } else if (rawSymp.toLowerCase().includes('battery') || rawSymp.toLowerCase().includes('start') || rawSymp.toLowerCase().includes('crank')) {
+          entry = dtcDatabase['BATT-LOW'];
+        } else if (rawSymp.toLowerCase().includes('misfire') || rawSymp.toLowerCase().includes('shak')) {
+          entry = dtcDatabase['P0302'];
+        } else {
+          entry = {
+            code: rawCode ? `${rawCode} — Custom Diagnostic & Symptom Evaluation` : `Symptom Evaluation: "${rawSymp || 'General Check'}"`,
+            tier: "Monitor",
+            plausibility: "Requires structured physical and telemetry confirmation before authorizing major component replacement.",
+            causes: [
+              "Sensor signal drift, wiring connector oxidation, or consumable wear.",
+              "Deferred scheduled maintenance item (filters, fluids, or ignition components).",
+              "Model-specific trim/variant calibration or mechanical adjustment requirement."
+            ],
+            delayRisk: "Moderate—avoid high-speed long-distance travel until an accredited ANBREVY inspection verifies root cause.",
+            nextTests: "1) Perform multi-system live sensor scan; 2) Conduct physical visual & measurement check; 3) Audit itemized workshop quotation on Tab 3."
+          };
+        }
+      }
+
+      const out = document.getElementById('advisor-output');
+      const badgeCls = getStatusBadgeClasses(entry.tier);
+      out.innerHTML = `
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-3 border-b border-slate-200">
+          <div>
+            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">ANBREVY Explainable Second Opinion</span>
+            <h3 class="text-base font-extrabold text-slate-900 mt-0.5">${entry.code}</h3>
+          </div>
+          <span class="self-start sm:self-auto px-3 py-1 rounded-lg border text-xs font-extrabold uppercase ${badgeCls}">
+            Priority: ${entry.tier}
+          </span>
+        </div>
+
+        <div class="bg-white p-3.5 rounded-xl border border-slate-200 text-xs space-y-1">
+          <span class="font-bold text-slate-800 block">Mechanic Diagnosis Plausibility Check:</span>
+          <p class="text-slate-700 leading-relaxed">${entry.plausibility}</p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+          <div class="bg-white p-3.5 rounded-xl border border-slate-200">
+            <span class="font-bold text-slate-800 block mb-1.5">Plausible Root Causes (Ranked):</span>
+            <ul class="list-disc pl-4 space-y-1 text-slate-600">
+              ${entry.causes.map(c => `<li>${c}</li>`).join('')}
+            </ul>
+          </div>
+          <div class="bg-white p-3.5 rounded-xl border border-slate-200 space-y-2">
+            <div>
+              <span class="font-bold text-slate-800 block">Risk of Delaying Action:</span>
+              <p class="text-slate-600 mt-0.5">${entry.delayRisk}</p>
+            </div>
+            <div>
+              <span class="font-bold text-[#0F766E] block">Recommended Confirmation Tests:</span>
+              <p class="text-slate-700 mt-0.5">${entry.nextTests}</p>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function submitFieldAssessment(e) {
+      e.preventDefault();
+      const v = vehicles[activeVehicleIndex];
+      const subsystem = document.getElementById('log-subsystem').value;
+      const severity = document.getElementById('log-severity').value;
+      const odo = parseInt(document.getElementById('log-odometer').value, 10) || v.odometer;
+      const source = document.getElementById('log-source').value;
+      const notes = document.getElementById('log-notes').value.trim();
+
+      v.odometer = Math.max(v.odometer, odo);
+      v.lastInspected = "12 Dec 2026";
+
+      // Update or add subsystem
+      const existingIdx = v.subsystems.findIndex(s => s.name === subsystem);
+      if (existingIdx >= 0) {
+        v.subsystems[existingIdx] = { name: subsystem, status: severity, detail: notes, source };
+      } else {
+        v.subsystems.unshift({ name: subsystem, status: severity, detail: notes, source });
+      }
+
+      // Prepend timeline entry
+      v.timeline.unshift({
+        date: "12 Dec 2026",
+        odo: `${v.odometer.toLocaleString()} km`,
+        title: `${subsystem} — ${severity} Finding Logged`,
+        desc: notes,
+        source
+      });
+
+      // Recalculate health score
+      let score = 95;
+      v.subsystems.forEach(s => {
+        if (s.status === 'Critical') score -= 22;
+        else if (s.status === 'Urgent') score -= 11;
+        else if (s.status === 'Monitor') score -= 5;
+      });
+      v.score = Math.max(25, Math.min(98, score));
+      if (v.subsystems.some(s => s.status === 'Critical')) v.overallStatus = 'Critical Alert';
+      else if (v.subsystems.some(s => s.status === 'Urgent')) v.overallStatus = 'Attention Required';
+      else v.overallStatus = 'Satisfactory';
+
+      document.getElementById('log-notes').value = '';
+      populateVehicleSelector();
+      renderActiveVehicle();
+      switchTab('passport');
+      showToast(`Verified ${severity} record saved to ${v.id} Passport!`);
+    }
+
+    // ===================================================================
+    // TAB 3 LOGIC: REPAIR QUOTATION AUDITOR
+    // ===================================================================
+    function addQuoteRow() {
+      quoteLines.push({
+        item: "Stabilizer Link Replacement (Pair)",
+        category: "Parts",
+        quoted: 160000,
+        benchmark: 110000,
+        note: "Quoted UGX 50,000 above average Kampala retail benchmark."
+      });
+      runQuoteAudit();
+      showToast("Added new quotation line item for auditing");
+    }
+
+    function removeQuoteRow(idx) {
+      quoteLines.splice(idx, 1);
+      runQuoteAudit();
+    }
+
+    function updateQuoteValue(idx, field, val) {
+      if (field === 'item') quoteLines[idx].item = val;
+      else quoteLines[idx][field] = Math.max(0, parseFloat(val) || 0);
+      runQuoteAudit();
+    }
+
+    function runQuoteAudit() {
+      const tbody = document.getElementById('quote-table-body');
+      let totalQuoted = 0;
+      let totalBenchmark = 0;
+      let flaggedCount = 0;
+
+      tbody.innerHTML = quoteLines.map((row, idx) => {
+        totalQuoted += row.quoted;
+        totalBenchmark += row.benchmark;
+        const diff = row.quoted - row.benchmark;
+        let badge = '';
+        if (row.benchmark === 0 && row.quoted > 0) {
+          flaggedCount++;
+          badge = `<span class="px-2 py-0.5 rounded bg-red-50 text-[#DC2626] border border-red-200 text-[11px] font-bold">Unnecessary / Duplicate</span>`;
+        } else if (diff > row.benchmark * 0.2) {
+          flaggedCount++;
+          badge = `<span class="px-2 py-0.5 rounded bg-amber-50 text-[#D97706] border border-amber-200 text-[11px] font-bold">Overpriced (+UGX ${diff.toLocaleString()})</span>`;
+        } else {
+          badge = `<span class="px-2 py-0.5 rounded bg-emerald-50 text-[#059669] border border-emerald-200 text-[11px] font-bold">Fair Benchmark</span>`;
+        }
+
+        return `
+          <tr class="hover:bg-slate-50/80">
+            <td class="py-2.5 px-3">
+              <input type="text" value="${row.item}" onchange="updateQuoteValue(${idx}, 'item', this.value)" class="w-full font-semibold text-slate-900 bg-transparent border-b border-transparent focus:border-teal-600 focus:outline-none" />
+              <span class="block text-[11px] text-slate-500 mt-0.5">${row.note}</span>
+            </td>
+            <td class="py-2.5 px-3 text-xs text-slate-600">${row.category}</td>
+            <td class="py-2.5 px-3 text-right">
+              <input type="number" step="5000" value="${row.quoted}" onchange="updateQuoteValue(${idx}, 'quoted', this.value)" class="w-28 text-right font-mono font-bold text-slate-900 bg-slate-50 border border-slate-200 rounded-lg px-2 py-1" />
+            </td>
+            <td class="py-2.5 px-3 text-right">
+              <input type="number" step="5000" value="${row.benchmark}" onchange="updateQuoteValue(${idx}, 'benchmark', this.value)" class="w-28 text-right font-mono font-semibold text-[#0F766E] bg-teal-50/40 border border-teal-200 rounded-lg px-2 py-1" />
+            </td>
+            <td class="py-2.5 px-3">${badge}</td>
+            <td class="py-2.5 px-2 text-center">
+              <button onclick="removeQuoteRow(${idx})" class="text-slate-400 hover:text-red-600 font-bold px-2 py-1 rounded" title="Remove row">&times;</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      const potentialSavings = Math.max(0, totalQuoted - totalBenchmark);
+      document.getElementById('quote-audit-summary').innerHTML = `
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+          <span class="text-[11px] font-bold uppercase text-slate-500">Workshop Total Quoted</span>
+          <p class="text-xl font-extrabold text-slate-900 mt-1">UGX ${totalQuoted.toLocaleString()}</p>
+          <span class="text-xs text-slate-500">${quoteLines.length} itemized lines reviewed</span>
+        </div>
+        <div class="p-4 rounded-xl bg-teal-50/60 border border-teal-200">
+          <span class="text-[11px] font-bold uppercase text-[#0F766E]">ANBREVY Fair Verified Estimate</span>
+          <p class="text-xl font-extrabold text-[#0F766E] mt-1">UGX ${totalBenchmark.toLocaleString()}</p>
+          <span class="text-xs text-teal-800">Based on validated necessity &amp; Kampala prices</span>
+        </div>
+        <div class="p-4 rounded-xl ${potentialSavings > 0 ? 'bg-amber-50 border-amber-200' : 'bg-emerald-50 border-emerald-200'} border">
+          <span class="text-[11px] font-bold uppercase ${potentialSavings > 0 ? 'text-amber-800' : 'text-emerald-800'}">Potential Owner Savings</span>
+          <p class="text-xl font-extrabold ${potentialSavings > 0 ? 'text-[#D97706]' : 'text-[#059669]'} mt-1">UGX ${potentialSavings.toLocaleString()}</p>
+          <span class="text-xs ${potentialSavings > 0 ? 'text-amber-800' : 'text-emerald-800'}">${flaggedCount} anomaly/overcharge item(s) flagged</span>
+        </div>
+      `;
+    }
+
+    // ===================================================================
+    // TAB 4 LOGIC: PARTS COMPATIBILITY & PRE-TRIP READINESS
+    // ===================================================================
+    function renderPartsMatch() {
+      const v = vehicles[activeVehicleIndex];
+      const key = document.getElementById('parts-selector').value;
+      const item = v.partsCatalog[key];
+
+      document.getElementById('parts-result-card').innerHTML = `
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <span class="text-[11px] font-bold uppercase tracking-wider text-[#0F766E]">Matched Component Specification</span>
+            <h3 class="text-base font-extrabold text-slate-900 mt-0.5">${item.partName}</h3>
+          </div>
+          <span class="px-2.5 py-1 rounded-lg bg-emerald-100 text-[#059669] text-xs font-extrabold shrink-0">${item.fitment}</span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2 text-xs">
+          <div class="bg-white p-2.5 rounded-xl border border-slate-200">
+            <span class="text-slate-400 block text-[10px] font-bold uppercase">OEM / Cross-Reference No.</span>
+            <strong class="font-mono text-slate-900">${item.oem}</strong>
+          </div>
+          <div class="bg-white p-2.5 rounded-xl border border-slate-200">
+            <span class="text-slate-400 block text-[10px] font-bold uppercase">Kampala Fair Price Range</span>
+            <strong class="text-[#0F766E]">${item.priceRange}</strong>
+          </div>
+        </div>
+        <p class="text-xs text-slate-700 bg-white p-3 rounded-xl border border-slate-200 leading-relaxed">
+          <strong>Technical Fitment Note:</strong> ${item.notes}
+        </p>
+      `;
+    }
+
+    function renderTripChecklist() {
+      const v = vehicles[activeVehicleIndex];
+      const route = document.getElementById('trip-route-selector').value;
+      const openAlerts = v.subsystems.filter(s => s.status === 'Critical' || s.status === 'Urgent');
+
+      const routeLabels = {
+        mbarara: "Kampala → Mbarara / Kabale Highway (~270–410 km)",
+        gulu: "Kampala → Gulu / Northern Corridor (~340 km)",
+        jinja: "Kampala → Jinja / Eastern Highway (~85 km)",
+        boda: "Daily Kampala Metropolitan / Commercial Duty Cycle"
+      };
+
+      const alertBanner = openAlerts.length > 0
+        ? `<div class="p-3.5 rounded-xl bg-red-50 border border-red-200 text-xs text-red-900 space-y-1">
+            <strong class="block text-[#DC2626]">Pre-Trip Hold Warning (${openAlerts.length} Open Alert${openAlerts.length > 1 ? 's' : ''}):</strong>
+            <ul class="list-disc pl-4 space-y-0.5">
+              ${openAlerts.map(a => `<li><strong>${a.name} (${a.status}):</strong> ${a.detail}</li>`).join('')}
+            </ul>
+          </div>`
+        : `<div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900">
+            <strong class="text-[#059669]">Cleared for Departure:</strong> Zero Critical or Urgent alerts active on ${v.id}.
+          </div>`;
+
+      const standardChecks = [
+        "Verify cold tyre pressures (including spare tyre) & inspect sidewalls for cuts/bulges.",
+        "Confirm engine oil level, radiator coolant reservoir level, and brake fluid reservoir.",
+        "Test headlights, brake lights, indicators, horn, and wiper blades.",
+        "Confirm wheel spanner, jack, warning triangle, first-aid kit, and valid insurance sticker."
+      ];
+
+      document.getElementById('trip-readiness-box').innerHTML = `
+        <div class="text-xs font-semibold text-slate-600">Route Profile: <strong class="text-slate-900">${routeLabels[route]}</strong></div>
+        ${alertBanner}
+        <div class="bg-slate-50 rounded-xl border border-slate-200 p-3.5 space-y-2">
+          <span class="text-xs font-bold text-slate-800 block">Interactive Pre-Departure Verification Checklist:</span>
+          ${standardChecks.map((chk, i) => `
+            <label class="flex items-start gap-2.5 text-xs text-slate-700 cursor-pointer">
+              <input type="checkbox" class="mt-0.5 rounded text-[#0F766E] focus:ring-[#0F766E]" />
+              <span>${chk}</span>
+            </label>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    // ===================================================================
+    // TAB 5 LOGIC: PRINTABLE REPORT RENDERING
+    // ===================================================================
+    function renderPrintableReport() {
+      const v = vehicles[activeVehicleIndex];
+      document.getElementById('rep-doc-no').textContent = `RPT-${v.id}-2026`;
+      document.getElementById('rep-date').textContent = v.lastInspected;
+      document.getElementById('rep-score').textContent = `${v.score} / 100 (${v.overallStatus})`;
+      document.getElementById('rep-vehicle').textContent = v.title;
+      document.getElementById('rep-reg').textContent = `${v.plate} (${v.id})`;
+      document.getElementById('rep-vin').textContent = `${v.vin} / ${v.engine}`;
+      document.getElementById('rep-odo').textContent = `${v.odometer.toLocaleString()} km`;
+
+      document.getElementById('rep-subsystems-body').innerHTML = v.subsystems.map(s => `
+        <tr>
+          <td class="border border-slate-300 py-2 px-3 font-bold text-slate-900">${s.name}</td>
+          <td class="border border-slate-300 py-2 px-3 font-bold">${s.status}</td>
+          <td class="border border-slate-300 py-2 px-3 text-slate-700">${s.detail}</td>
+          <td class="border border-slate-300 py-2 px-3 text-slate-600">${s.source}</td>
+        </tr>
+      `).join('');
+
+      document.getElementById('rep-timeline-body').innerHTML = v.timeline.map(t => `
+        <tr>
+          <td class="border border-slate-300 py-2 px-3 whitespace-nowrap font-semibold">${t.date}</td>
+          <td class="border border-slate-300 py-2 px-3 whitespace-nowrap font-mono">${t.odo}</td>
+          <td class="border border-slate-300 py-2 px-3"><strong>${t.title}:</strong> ${t.desc}</td>
+          <td class="border border-slate-300 py-2 px-3 text-slate-600">${t.source}</td>
+        </tr>
+      `).join('');
+    }
+
+    // ===================================================================
+    // MODALS: QR TAG & ENROLL NEW VEHICLE
+    // ===================================================================
+    function openQrModal() {
+      document.getElementById('qr-modal').classList.remove('hidden');
+    }
+    function closeQrModal() {
+      document.getElementById('qr-modal').classList.add('hidden');
+    }
+    function openEnrollModal() {
+      document.getElementById('enroll-modal').classList.remove('hidden');
+    }
+    function closeEnrollModal() {
+      document.getElementById('enroll-modal').classList.add('hidden');
+    }
+
+    function submitEnrollVehicle(e) {
+      e.preventDefault();
+      const nextNum = String(vehicles.length + 1).padStart(5, '0');
+      const newId = `ANB-${nextNum}`;
+      const cat = document.getElementById('en-category').value;
+      const plate = document.getElementById('en-plate').value.trim().toUpperCase();
+      const model = document.getElementById('en-model').value.trim();
+      const engine = document.getElementById('en-engine').value.trim();
+      const vin = document.getElementById('en-vin').value.trim().toUpperCase();
+      const odo = parseInt(document.getElementById('en-odo').value, 10) || 0;
+      const owner = document.getElementById('en-owner').value.trim();
+
+      const newVehicle = {
+        id: newId,
+        category: cat,
+        title: model,
+        plate,
+        owner,
+        lastInspected: "12 Dec 2026",
+        vin,
+        engine,
+        ecu: cat.includes('Motorcycle') ? "EFI / Mechanical Protocol" : "OBD-II / CAN Ready",
+        odometer: odo,
+        spend: "UGX 0",
+        nextService: `${(odo + 5000).toLocaleString()} km`,
+        score: 88,
+        overallStatus: "Satisfactory",
+        headline: "Newly Enrolled — Baseline Passport Active",
+        summary: "Digital Vehicle Passport initialized. Baseline inspection and diagnostic scan ready for logging.",
+        subsystems: [
+          { name: "Baseline Identity & VIN Check", status: "Satisfactory", detail: `Verified chassis ${vin} and engine ${engine} enrolled on ANBREVY middleware.`, source: "Certified Technician Inspection" },
+          { name: "12V Battery & Charging", status: "Monitor", detail: "Awaiting initial Ancel BA101 CCA load test at field appointment.", source: "Owner Submission" }
+        ],
+        timeline: [
+          { date: "12 Dec 2026", odo: `${odo.toLocaleString()} km`, title: "Digital Vehicle Passport Created", desc: `Enrolled ${model} (${plate}) onto ANBREVY AutoCare Intelligence.`, source: "Certified Technician Inspection" }
+        ],
+        partsCatalog: vehicles[0].partsCatalog
+      };
+
+      vehicles.push(newVehicle);
+      activeVehicleIndex = vehicles.length - 1;
+      populateVehicleSelector();
+      renderActiveVehicle();
+      closeEnrollModal();
+      showToast(`Enrolled ${newId} — ${model} (${plate})!`);
+    }
+  </script>
+</body>
+</html>
